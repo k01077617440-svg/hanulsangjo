@@ -225,10 +225,16 @@
     });
   }
   // Esc: 가장 위에 열려 있는 모달 하나만 닫는다 (영상 → 목록 순)
+  // history 상태가 있으면 뒤로 가기와 같은 경로(popstate)로 닫아, 유튜브 iframe이 끼운 히스토리 엔트리까지 깔끔히 건너뛴다.
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (modal && !modal.hidden) closeVideo();
-    else if (videoListModal && !videoListModal.hidden) closeVideoList();
+    if (modal && !modal.hidden) {
+      if (history.state && history.state[MODAL_HISTORY_KEY] === 'video') history.back();
+      else closeVideo();
+    } else if (videoListModal && !videoListModal.hidden) {
+      if (history.state && history.state[MODAL_HISTORY_KEY] === 'videoList') history.back();
+      else closeVideoList();
+    }
   });
 
   /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
