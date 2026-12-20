@@ -104,7 +104,7 @@
     lastTrigger = null;
   }
 
-  document.querySelectorAll('.video-card[data-video-id]').forEach(function (card) {
+  document.querySelectorAll('.video-card[data-video-id], .video-row[data-video-id]').forEach(function (card) {
     card.addEventListener('click', function (e) {
       // 새 창으로 열기(컨트롤/휠클릭)를 원하는 사용자는 그대로 링크 이동
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
