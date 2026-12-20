@@ -1,48 +1,358 @@
 {
-  "_comment": "고객 장례 진행 사진(갤러리) 데이터입니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② 아래 slots 항목의 image 에 'assets/img/gallery/파일명.jpg' 를 입력하세요. image 가 null 인 항목은 '사진 등록 준비 중' 안내 카드로 표시됩니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요(얼굴·영정·열린 관 등 민감한 부분은 제외).",
-  "updatedAt": "2026-12-20",
-  "slots": [
+  "_comment": "한울 후불 상조 홈페이지 #gallery 사진 데이터입니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② photos 배열에 {category, image, alt} 항목을 추가하세요. categories 의 id 를 category 값으로 사용합니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요. 영정 얼굴·성함·번호판 등 개인정보는 반드시 모자이크(블러) 처리합니다.",
+  "updatedAt": "2026-12-21",
+  "pageSize": 8,
+  "categories": [
     {
       "id": "binso",
       "label": "빈소 의전",
       "caption": "빈소 제단과 조문 맞이",
-      "image": null,
-      "alt": ""
+      "short": "빈소"
     },
     {
       "id": "ipgwan",
-      "label": "입관 및 꽃장식",
-      "caption": "입관 예식과 꽃장식",
-      "image": null,
-      "alt": ""
-    },
-    {
-      "id": "balin",
-      "label": "발인 의전",
-      "caption": "발인 행렬과 운구 의전",
-      "image": null,
-      "alt": ""
+      "label": "입관 의전",
+      "caption": "입관 예식과 생화 꽃관·수의",
+      "short": "입관"
     },
     {
       "id": "jangji",
-      "label": "장지 동행",
-      "caption": "화장장·장지까지 끝까지 동행",
-      "image": null,
-      "alt": ""
+      "label": "장지 안치",
+      "caption": "봉안당·수목장·자연장 안치 의전",
+      "short": "장지"
     },
     {
       "id": "vehicle",
       "label": "의전 차량",
-      "caption": "리무진·의전 차량 운행",
-      "image": null,
-      "alt": ""
+      "caption": "리무진·장의버스·운구 차량 운행",
+      "short": "차량"
+    }
+  ],
+  "upcoming": [
+    {
+      "label": "발인 의전",
+      "caption": "발인 행렬과 운구 의전"
     },
     {
-      "id": "memorial",
       "label": "추모 공간",
-      "caption": "조문객을 맞이하는 차분한 공간",
-      "image": null,
-      "alt": ""
+      "caption": "조문객을 맞이하는 차분한 공간"
+    }
+  ],
+  "photos": [
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-01.jpg",
+      "alt": "빈소 의전 1 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-02.jpg",
+      "alt": "빈소 의전 2 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-03.jpg",
+      "alt": "빈소 의전 3 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-04.jpg",
+      "alt": "빈소 의전 4 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-05.jpg",
+      "alt": "빈소 의전 5 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-06.jpg",
+      "alt": "빈소 의전 6 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-07.jpg",
+      "alt": "빈소 의전 7 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-08.jpg",
+      "alt": "빈소 의전 8 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-09.jpg",
+      "alt": "빈소 의전 9 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-10.jpg",
+      "alt": "빈소 의전 10 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-11.jpg",
+      "alt": "빈소 의전 11 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-01.jpg",
+      "alt": "입관 의전 1 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-02.jpg",
+      "alt": "입관 의전 2 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-03.jpg",
+      "alt": "입관 의전 3 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-04.jpg",
+      "alt": "입관 의전 4 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-05.jpg",
+      "alt": "입관 의전 5 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-06.jpg",
+      "alt": "입관 의전 6 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-07.jpg",
+      "alt": "입관 의전 7 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-08.jpg",
+      "alt": "입관 의전 8 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-09.jpg",
+      "alt": "입관 의전 9 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-10.jpg",
+      "alt": "입관 의전 10 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-11.jpg",
+      "alt": "입관 의전 11 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-12.jpg",
+      "alt": "입관 의전 12 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-13.jpg",
+      "alt": "입관 의전 13 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-14.jpg",
+      "alt": "입관 의전 14 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-15.jpg",
+      "alt": "입관 의전 15 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-16.jpg",
+      "alt": "입관 의전 16 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-17.jpg",
+      "alt": "입관 의전 17 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-01.jpg",
+      "alt": "장지 안치 1 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-02.jpg",
+      "alt": "장지 안치 2 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-03.jpg",
+      "alt": "장지 안치 3 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-04.jpg",
+      "alt": "장지 안치 4 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-05.jpg",
+      "alt": "장지 안치 5 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-06.jpg",
+      "alt": "장지 안치 6 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-07.jpg",
+      "alt": "장지 안치 7 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-08.jpg",
+      "alt": "장지 안치 8 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-09.jpg",
+      "alt": "장지 안치 9 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-10.jpg",
+      "alt": "장지 안치 10 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-11.jpg",
+      "alt": "장지 안치 11 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-12.jpg",
+      "alt": "장지 안치 12 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-13.jpg",
+      "alt": "장지 안치 13 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-14.jpg",
+      "alt": "장지 안치 14 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-15.jpg",
+      "alt": "장지 안치 15 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-16.jpg",
+      "alt": "장지 안치 16 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-17.jpg",
+      "alt": "장지 안치 17 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-18.jpg",
+      "alt": "장지 안치 18 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-19.jpg",
+      "alt": "장지 안치 19 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-01.jpg",
+      "alt": "의전 차량 1 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-02.jpg",
+      "alt": "의전 차량 2 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-03.jpg",
+      "alt": "의전 차량 3 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-04.jpg",
+      "alt": "의전 차량 4 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-05.jpg",
+      "alt": "의전 차량 5 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-06.jpg",
+      "alt": "의전 차량 6 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-07.jpg",
+      "alt": "의전 차량 7 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-08.jpg",
+      "alt": "의전 차량 8 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-09.jpg",
+      "alt": "의전 차량 9 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-10.jpg",
+      "alt": "의전 차량 10 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-11.jpg",
+      "alt": "의전 차량 11 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-12.jpg",
+      "alt": "의전 차량 12 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-13.jpg",
+      "alt": "의전 차량 13 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-14.jpg",
+      "alt": "의전 차량 14 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-15.jpg",
+      "alt": "의전 차량 15 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-16.jpg",
+      "alt": "의전 차량 16 — 리무진·장의버스·운구 차량 운행 (영정 얼굴·성함 모자이크 처리)"
     }
   ]
 }

@@ -89,6 +89,7 @@
     if (modalLink) modalLink.href = href;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    if (typeof pauseBgmForVideo === 'function') pauseBgmForVideo();
     var closeBtn = modal.querySelector('.modal-close');
     if (closeBtn) closeBtn.focus();
   }
@@ -98,6 +99,7 @@
     modal.hidden = true;
     if (frame) frame.src = 'about:blank';
     document.body.style.overflow = '';
+    if (typeof resumeBgmAfterVideo === 'function') resumeBgmAfterVideo();
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
     lastTrigger = null;
   }
@@ -120,18 +122,28 @@
     });
   }
 
-  /* ---------- 5. 진행 사진 갤러리 (photos.json) ---------- */
+  /* ---------- 5. 진행 사진 갤러리 (photos.json) + 라이트박스 + 배경음악 ---------- */
   var galleryGrid = document.getElementById('galleryGrid');
-  var DEFAULT_GALLERY = {
-    slots: [
-      { label: '빈소 의전', caption: '빈소 제단과 조문 맞이', image: null },
-      { label: '입관 및 꽃장식', caption: '입관 예식과 꽃장식', image: null },
-      { label: '발인 의전', caption: '발인 행렬과 운구 의전', image: null },
-      { label: '장지 동행', caption: '화장장·장지까지 끝까지 동행', image: null },
-      { label: '의전 차량', caption: '리무진·의전 차량 운행', image: null },
-      { label: '추모 공간', caption: '조문객을 맞이하는 차분한 공간', image: null }
-    ]
-  };
+  var galleryTabs = document.getElementById('galleryTabs');
+  var galleryMore = document.getElementById('galleryMore');
+  var galleryMoreCount = document.getElementById('galleryMoreCount');
+  var galleryUpcoming = document.getElementById('galleryUpcoming');
+  var lightbox = document.getElementById('lightbox');
+  var lightboxImg = document.getElementById('lightboxImg');
+  var lightboxCaption = document.getElementById('lightboxCaption');
+  var lightboxCounter = document.getElementById('lightboxCounter');
+  var bgmBtn = document.getElementById('bgmBtn');
+  var bgmLabel = document.getElementById('bgmLabel');
+
+  var FALLBACK_CATEGORIES = [
+    { id: 'binso', label: '빈소 의전', caption: '빈소 제단과 조문 맞이', short: '빈소' },
+    { id: 'ipgwan', label: '입관 의전', caption: '입관 예식과 생화 꽃관·수의', short: '입관' },
+    { id: 'jangji', label: '장지 안치', caption: '봉안당·수목장·자연장 안치 의전', short: '장지' },
+    { id: 'vehicle', label: '의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량' }
+  ];
+  var galleryState = { categories: [], photos: [], filter: 'all', shown: 8, pageSize: 8, visible: [] };
+  var lastGalleryTrigger = null;
+  var lbIndex = 0;
 
   function svgIcon(id) {
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -143,53 +155,283 @@
     return svg;
   }
 
-  function renderGallery(data) {
+  function categoryInfo(id) {
+    for (var i = 0; i < galleryState.categories.length; i++) {
+      if (galleryState.categories[i].id === id) return galleryState.categories[i];
+    }
+    return { id: id, label: '', caption: '' };
+  }
+
+  function filteredPhotos() {
+    if (galleryState.filter === 'all') return galleryState.photos;
+    return galleryState.photos.filter(function (p) { return p.category === galleryState.filter; });
+  }
+
+  function renderTabs() {
+    if (!galleryTabs) return;
+    galleryTabs.innerHTML = '';
+    var tabs = [{ id: 'all', label: '전체', count: galleryState.photos.length }];
+    galleryState.categories.forEach(function (c) {
+      var n = galleryState.photos.filter(function (p) { return p.category === c.id; }).length;
+      tabs.push({ id: c.id, label: c.label, count: n });
+    });
+    tabs.forEach(function (t) {
+      if (!t.count) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'gallery-tab' + (galleryState.filter === t.id ? ' is-active' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', galleryState.filter === t.id ? 'true' : 'false');
+      b.setAttribute('data-filter', t.id);
+      b.innerHTML = '';
+      var lab = document.createElement('span');
+      lab.textContent = t.label;
+      var cnt = document.createElement('span');
+      cnt.className = 'gallery-tab-count';
+      cnt.textContent = t.count;
+      b.appendChild(lab);
+      b.appendChild(cnt);
+      b.addEventListener('click', function () {
+        galleryState.filter = t.id;
+        galleryState.shown = galleryState.pageSize;
+        renderTabs();
+        renderGrid();
+      });
+      galleryTabs.appendChild(b);
+    });
+  }
+
+  function renderGrid() {
     if (!galleryGrid) return;
-    var slots = (data && Array.isArray(data.slots)) ? data.slots : [];
-    if (!slots.length) return;
+    var list = filteredPhotos();
+    galleryState.visible = list;
+    var slice = list.slice(0, galleryState.shown);
+    galleryGrid.innerHTML = '';
     var frag = document.createDocumentFragment();
-    slots.forEach(function (slot) {
+    slice.forEach(function (photo, idx) {
+      var info = categoryInfo(photo.category);
       var li = document.createElement('li');
-      if (slot.image) {
-        li.className = 'gallery-item gallery-item--photo';
-        var fig = document.createElement('figure');
-        var img = document.createElement('img');
-        img.src = slot.image;
-        img.alt = slot.alt || ((slot.label || '') + ' — ' + (slot.caption || ''));
-        img.loading = 'lazy';
-        img.width = 800;
-        img.height = 600;
-        var cap = document.createElement('figcaption');
-        cap.textContent = (slot.label || '') + (slot.caption ? ' · ' + slot.caption : '');
-        fig.appendChild(img);
-        fig.appendChild(cap);
-        li.appendChild(fig);
-      } else {
-        li.className = 'gallery-item gallery-item--empty';
-        var box = document.createElement('div');
-        box.className = 'gallery-slot';
-        box.appendChild(svgIcon('i-camera'));
-        var strong = document.createElement('strong');
-        strong.textContent = slot.label || '';
-        var span = document.createElement('span');
-        span.textContent = slot.caption || '';
-        var small = document.createElement('small');
-        small.textContent = '사진 등록 예정';
-        box.appendChild(strong);
-        box.appendChild(span);
-        box.appendChild(small);
-        li.appendChild(box);
-      }
+      li.className = 'gallery-item gallery-item--photo';
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'gallery-thumb';
+      btn.setAttribute('aria-label', (photo.alt || info.label) + ' 크게 보기');
+      var img = document.createElement('img');
+      img.src = photo.image;
+      img.alt = photo.alt || ((info.label || '') + ' — ' + (info.caption || ''));
+      img.loading = idx < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      var cap = document.createElement('span');
+      cap.className = 'gallery-thumb-cap';
+      cap.textContent = info.label || '';
+      btn.appendChild(img);
+      btn.appendChild(cap);
+      btn.addEventListener('click', function () {
+        lastGalleryTrigger = btn;
+        openLightbox(idx);
+      });
+      li.appendChild(btn);
       frag.appendChild(li);
     });
-    galleryGrid.innerHTML = '';
     galleryGrid.appendChild(frag);
+
+    var remaining = list.length - slice.length;
+    if (galleryMore) {
+      if (remaining > 0) {
+        galleryMore.hidden = false;
+        galleryMoreCount.textContent = '(' + remaining + '장)';
+      } else {
+        galleryMore.hidden = true;
+      }
+    }
+    renderUpcoming();
+  }
+
+  function renderUpcoming() {
+    if (!galleryUpcoming) return;
+    var up = galleryState.upcoming || [];
+    if (!up.length) { galleryUpcoming.hidden = true; return; }
+    galleryUpcoming.hidden = false;
+    galleryUpcoming.textContent = '앞으로 ' + up.map(function (u) { return u.label || u; }).join(' · ') + ' 사진도 차례로 등록해 드립니다.';
+  }
+
+  function openLightbox(idx) {
+    if (!lightbox || !galleryState.visible.length) return;
+    lbIndex = Math.max(0, Math.min(galleryState.visible.length - 1, idx));
+    updateLightbox();
+    lightbox.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var closeBtn = lightbox.querySelector('.lightbox-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function updateLightbox() {
+    var p = galleryState.visible[lbIndex];
+    if (!p) return;
+    var info = categoryInfo(p.category);
+    lightboxImg.src = p.image;
+    lightboxImg.alt = p.alt || ((info.label || '') + ' — ' + (info.caption || ''));
+    lightboxCaption.textContent = (info.label || '') + (info.caption ? ' · ' + info.caption : '');
+    lightboxCounter.textContent = (lbIndex + 1) + ' / ' + galleryState.visible.length;
+  }
+
+  function stepLightbox(delta) {
+    var len = galleryState.visible.length;
+    if (!len) return;
+    lbIndex = (lbIndex + delta + len) % len;
+    updateLightbox();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.style.overflow = '';
+    if (lastGalleryTrigger && typeof lastGalleryTrigger.focus === 'function') lastGalleryTrigger.focus();
+    lastGalleryTrigger = null;
+  }
+
+  if (galleryMore) {
+    galleryMore.addEventListener('click', function () {
+      galleryState.shown += galleryState.pageSize;
+      renderGrid();
+    });
+  }
+
+  if (lightbox) {
+    lightbox.addEventListener('click', function (e) {
+      if (e.target.closest('[data-lb-close]')) closeLightbox();
+      else if (e.target.closest('[data-lb-prev]')) stepLightbox(-1);
+      else if (e.target.closest('[data-lb-next]')) stepLightbox(1);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') stepLightbox(-1);
+      else if (e.key === 'ArrowRight') stepLightbox(1);
+    });
+    // 모바일 좌우 스와이프
+    var touchX = null;
+    lightbox.addEventListener('touchstart', function (e) {
+      if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX;
+    }, { passive: true });
+    lightbox.addEventListener('touchend', function (e) {
+      if (touchX === null || !e.changedTouches || !e.changedTouches.length) return;
+      var dx = e.changedTouches[0].clientX - touchX;
+      touchX = null;
+      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  }
+
+  function initGallery(data) {
+    var categories = (data && Array.isArray(data.categories) && data.categories.length) ? data.categories : FALLBACK_CATEGORIES;
+    var photos = (data && Array.isArray(data.photos)) ? data.photos.filter(function (p) { return p && p.image; }) : [];
+    galleryState.categories = categories;
+    galleryState.upcoming = (data && Array.isArray(data.upcoming)) ? data.upcoming : [];
+    galleryState.pageSize = (data && data.pageSize) ? Math.max(4, parseInt(data.pageSize, 10) || 8) : 8;
+    galleryState.photos = photos;
+    galleryState.shown = galleryState.pageSize;
+    if (!photos.length) return;
+    renderTabs();
+    renderGrid();
   }
 
   if (galleryGrid) {
     fetch('photos.json', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-      .then(renderGallery)
-      .catch(function () { renderGallery(DEFAULT_GALLERY); });
+      .then(initGallery)
+      .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 안내 카드를 그대로 둡니다 */ });
+  }
+
+  /* ---------- 6. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
+  var bgm = null;
+  var bgmWanted = true;      // 방문자가 끄기 전까지는 재생을 원함
+  var bgmUserStopped = false;
+  var bgmPausedByVideo = false;
+
+  function setBgmUi(playing) {
+    if (!bgmBtn) return;
+    bgmBtn.classList.toggle('is-playing', !!playing);
+    bgmBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    if (bgmLabel) bgmLabel.textContent = playing ? '배경음악 재생 중 (끄기)' : '배경음악 켜기';
+    var ico = bgmBtn.querySelector('.bgm-ico');
+    if (ico) ico.textContent = playing ? '🔊' : '🎵';
+  }
+
+  function getBgm() {
+    if (!bgm) {
+      bgm = new Audio('assets/audio/gallery-bgm.mp3');
+      bgm.loop = true;
+      bgm.preload = 'auto';
+      bgm.volume = 0.35;
+      bgm.addEventListener('playing', function () { setBgmUi(true); });
+      bgm.addEventListener('pause', function () { setBgmUi(false); });
+    }
+    return bgm;
+  }
+
+  function tryBgmPlay() {
+    if (!bgmWanted || bgmUserStopped) return;
+    var a = getBgm();
+    if (videoModalOpenNow()) return;
+    var p = a.play();
+    if (p && typeof p.catch === 'function') {
+      p.then(function () { detachBgmUnlock(); }).catch(function () { attachBgmUnlock(); });
+    } else {
+      detachBgmUnlock();
+    }
+  }
+
+  function unmuteAfterGesture() {
+    if (!bgmWanted || bgmUserStopped) return;
+    tryBgmPlay();
+  }
+  function attachBgmUnlock() {
+    document.addEventListener('pointerdown', unmuteAfterGesture, { once: true, capture: true, passive: true });
+    document.addEventListener('touchstart', unmuteAfterGesture, { once: true, capture: true, passive: true });
+    document.addEventListener('keydown', unmuteAfterGesture, { once: true, capture: true });
+  }
+  function detachBgmUnlock() {
+    document.removeEventListener('pointerdown', unmuteAfterGesture, { capture: true });
+    document.removeEventListener('touchstart', unmuteAfterGesture, { capture: true });
+    document.removeEventListener('keydown', unmuteAfterGesture, { capture: true });
+  }
+
+  function bgmOn() {
+    bgmUserStopped = false;
+    bgmWanted = true;
+    tryBgmPlay();
+  }
+  function bgmOff() {
+    bgmUserStopped = true;
+    bgmWanted = false;
+    detachBgmUnlock();
+    if (bgm) bgm.pause();
+    setBgmUi(false);
+  }
+
+  if (bgmBtn) {
+    bgmBtn.addEventListener('click', function () {
+      if (bgmWanted && !bgmUserStopped && bgm && !bgm.paused) bgmOff();
+      else bgmOn();
+    });
+    // 페이지 로드 직후 자동 재생 시도 → 차단되면 첫 클릭/터치/키 입력에서 재생
+    tryBgmPlay();
+    if (bgm && bgm.paused) attachBgmUnlock();
+  }
+
+  function videoModalOpenNow() {
+    return !!(modal && !modal.hidden);
+  }
+  function pauseBgmForVideo() {
+    if (bgm && !bgm.paused) { bgmPausedByVideo = true; bgm.pause(); }
+    else { bgmPausedByVideo = false; }
+  }
+  function resumeBgmAfterVideo() {
+    if (!bgmPausedByVideo) return;
+    bgmPausedByVideo = false;
+    if (bgm && bgmWanted && !bgmUserStopped) {
+      var p2 = bgm.play();
+      if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
+    }
   }
 })();
