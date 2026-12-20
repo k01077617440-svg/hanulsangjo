@@ -158,8 +158,15 @@
 
   if (videoListModal) {
     videoListModal.addEventListener('click', function (e) {
-      if (e.target.closest('[data-vl-close]')) closeVideoList();
+      if (e.target.closest('[data-vl-close]')) requestCloseVideoList();
     });
+  }
+
+  // 닫기(X·배경·Esc)는 히스토리 상태가 있으면 뒤로 가기(popstate)와 같은 경로로 닫는다
+  function requestCloseVideoList() {
+    if (!videoListModal || videoListModal.hidden) return;
+    if (history.state && history.state[MODAL_HISTORY_KEY] === 'videoList') history.back();
+    else closeVideoList();
   }
 
   /* ---------- 4. 쇼츠 재생 모달 ---------- */
@@ -210,6 +217,12 @@
     if (!fromPopstate) releaseModalHistory('video');
   }
 
+  function requestCloseVideo() {
+    if (!modal || modal.hidden) return;
+    if (history.state && history.state[MODAL_HISTORY_KEY] === 'video') history.back();
+    else closeVideo();
+  }
+
   document.querySelectorAll('.video-row[data-video-id]').forEach(function (card) {
     card.addEventListener('click', function (e) {
       // 새 창으로 열기(컨트롤/휠클릭)를 원하는 사용자는 그대로 링크 이동
@@ -221,20 +234,14 @@
 
   if (modal) {
     modal.addEventListener('click', function (e) {
-      if (e.target.closest('[data-close]')) closeVideo();
+      if (e.target.closest('[data-close]')) requestCloseVideo();
     });
   }
   // Esc: 가장 위에 열려 있는 모달 하나만 닫는다 (영상 → 목록 순)
-  // history 상태가 있으면 뒤로 가기와 같은 경로(popstate)로 닫아, 유튜브 iframe이 끼운 히스토리 엔트리까지 깔끔히 건너뛴다.
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (modal && !modal.hidden) {
-      if (history.state && history.state[MODAL_HISTORY_KEY] === 'video') history.back();
-      else closeVideo();
-    } else if (videoListModal && !videoListModal.hidden) {
-      if (history.state && history.state[MODAL_HISTORY_KEY] === 'videoList') history.back();
-      else closeVideoList();
-    }
+    if (modal && !modal.hidden) requestCloseVideo();
+    else if (videoListModal && !videoListModal.hidden) requestCloseVideoList();
   });
 
   /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
