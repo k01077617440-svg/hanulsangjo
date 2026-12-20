@@ -101,9 +101,54 @@
       checkHistoryCleanup();
       return;
     }
-    if (modal && !modal.hidden) closeVideo({ fromPopstate: true });
-    if (lightbox && !lightbox.hidden) closeLightbox({ fromPopstate: true });
+    var state = history.state && history.state[MODAL_HISTORY_KEY];
+    if (modal && !modal.hidden && state !== 'video') closeVideo({ fromPopstate: true });
+    if (lightbox && !lightbox.hidden && state !== 'gallery') closeLightbox({ fromPopstate: true });
+    if (videoListModal && !videoListModal.hidden && state !== 'videoList') closeVideoList({ fromPopstate: true });
   });
+
+  /* ---------- 4-0. 모달 본문 스크롤 잠금 (여러 모달이 겹쳐 열릴 때 한쪽만 닫혀도 유지) ---------- */
+  function syncBodyScrollLock() {
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden);
+    document.body.style.overflow = anyOpen ? 'hidden' : '';
+  }
+
+  /* ---------- 4-1. 쇼츠 목록 모달 (대표 박스 클릭 시 열림) ---------- */
+  var videoListModal = document.getElementById('videoListModal');
+  var videoFeatureBtn = document.getElementById('videoFeatureBtn');
+  var lastListTrigger = null;
+
+  function openVideoList(trigger) {
+    if (!videoListModal) return;
+    lastListTrigger = trigger || videoFeatureBtn;
+    videoListModal.hidden = false;
+    syncBodyScrollLock();
+    pushModalHistory('videoList');
+    var closeBtn = videoListModal.querySelector('.modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeVideoList(opts) {
+    if (!videoListModal || videoListModal.hidden) return;
+    var fromPopstate = !!(opts && opts.fromPopstate);
+    videoListModal.hidden = true;
+    syncBodyScrollLock();
+    if (lastListTrigger && typeof lastListTrigger.focus === 'function') lastListTrigger.focus();
+    lastListTrigger = null;
+    if (!fromPopstate) releaseModalHistory('videoList');
+  }
+
+  if (videoFeatureBtn) {
+    videoFeatureBtn.addEventListener('click', function () {
+      openVideoList(videoFeatureBtn);
+    });
+  }
+
+  if (videoListModal) {
+    videoListModal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-vl-close]')) closeVideoList();
+    });
+  }
 
   /* ---------- 4. 쇼츠 재생 모달 ---------- */
   var modal = document.getElementById('videoModal');
@@ -124,7 +169,7 @@
       '?autoplay=1&rel=0&playsinline=1&modestbranding=1';
     if (modalLink) modalLink.href = href;
     modal.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncBodyScrollLock();
     pushModalHistory('video');
     if (typeof pauseBgmForVideo === 'function') pauseBgmForVideo();
     var closeBtn = modal.querySelector('.modal-close');
@@ -136,7 +181,7 @@
     var fromPopstate = !!(opts && opts.fromPopstate);
     modal.hidden = true;
     if (frame) frame.src = 'about:blank';
-    document.body.style.overflow = '';
+    syncBodyScrollLock();
     if (typeof resumeBgmAfterVideo === 'function') resumeBgmAfterVideo();
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
     lastTrigger = null;
@@ -156,10 +201,13 @@
     modal.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeVideo();
     });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !modal.hidden) closeVideo();
-    });
   }
+  // Esc: 가장 위에 열려 있는 모달 하나만 닫는다 (영상 → 목록 순)
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (modal && !modal.hidden) closeVideo();
+    else if (videoListModal && !videoListModal.hidden) closeVideoList();
+  });
 
   /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
   var albumGrid = document.getElementById('albumGrid');
@@ -263,7 +311,7 @@
     renderStrip();
     updateLightbox();
     lightbox.hidden = false;
-    document.body.style.overflow = 'hidden';
+    syncBodyScrollLock();
     pushModalHistory('gallery');
     var closeBtn = lightbox.querySelector('.lightbox-close');
     if (closeBtn) closeBtn.focus();
@@ -331,7 +379,7 @@
     if (!lightbox || lightbox.hidden) return;
     var fromPopstate = !!(opts && opts.fromPopstate);
     lightbox.hidden = true;
-    document.body.style.overflow = '';
+    syncBodyScrollLock();
     if (lastAlbumTrigger && typeof lastAlbumTrigger.focus === 'function') lastAlbumTrigger.focus();
     lastAlbumTrigger = null;
     if (!fromPopstate) releaseModalHistory('gallery');
