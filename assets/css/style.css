@@ -477,7 +477,7 @@ strong { font-weight: 700; }
   font-size: 13.5px; color: var(--forest); text-align: center;
 }
 .gallery-note .icon { font-size: 17px; }
-.gallery-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.gallery-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 18px; }
 .gallery-hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
 .bgm-btn {
   display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
