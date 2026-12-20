@@ -392,35 +392,16 @@ strong { font-weight: 700; }
 .spec-line { display: block; }
 .spec-sub { color: var(--ink-mute); font-size: 12px; font-weight: 400; }
 .spec-none { color: var(--ink-mute); }
-.price-common {
-  margin-top: 24px; padding: 24px 26px 26px;
-  background: linear-gradient(180deg, #FFFFFF 0%, #FBF8F1 100%);
-  border: 1px solid rgba(184, 146, 90, .32); border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+.spec-thumb--icon { display: grid; place-items: center; background: #FFFFFF; }
+.spec-thumb--icon .icon { font-size: 21px; color: var(--forest); stroke-width: 1.8; }
+.spec-val strong { color: var(--forest); font-weight: 700; }
+.spec-divider {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 0 5px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--bronze-deep);
+  list-style: none;
 }
-.price-common-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 16px; }
-.price-common-head h3 {
-  display: flex; align-items: center; gap: 9px; margin: 0;
-  font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.08rem, 1.5vw, 1.25rem); letter-spacing: .01em; color: var(--ink);
-}
-.price-common-head h3 .icon { font-size: 17px; color: var(--bronze-deep); stroke-width: 2.6; }
-.price-common-head p { margin: 0; font-size: 13px; color: var(--ink-soft); }
-.price-common-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
-.price-common-list li {
-  display: flex; align-items: center; gap: 12px; padding: 14px 15px;
-  background: var(--sage-50); border: 1px solid var(--line-soft); border-radius: 16px;
-}
-.common-thumb {
-  flex: none; width: 56px; height: 56px; border-radius: 14px; object-fit: cover;
-  background: var(--cream); border: 1px solid rgba(184, 146, 90, .28);
-  box-shadow: 0 2px 8px rgba(47, 69, 56, .08);
-}
-.common-thumb--icon { display: grid; place-items: center; background: #FFFFFF; }
-.common-thumb--icon .icon { font-size: 23px; color: var(--forest); stroke-width: 1.8; }
-.common-text { min-width: 0; }
-.common-label { margin: 0 0 3px; font-size: 11.5px; font-weight: 700; letter-spacing: .06em; color: var(--bronze-deep); }
-.common-desc { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink); word-break: keep-all; }
-.common-desc strong { color: var(--forest); }
+.spec-divider::after { content: ""; flex: 1; height: 1px; background: rgba(184, 146, 90, .35); }
 .price-note {
   display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap;
   width: fit-content; max-width: 100%; margin: clamp(24px, 3vw, 36px) auto 0; padding: 13px 24px;
@@ -740,8 +721,6 @@ strong { font-weight: 700; }
   .price-card { padding: 22px 20px 20px; }
   .price-card--featured { transform: none; }
   .price-desc { min-height: 0; margin-bottom: 12px; }
-  .price-common { margin-top: 16px; padding: 20px 18px 20px; }
-  .price-common-list { grid-template-columns: repeat(2, 1fr); }
 
   .mubinso-grid { grid-template-columns: 1fr; }
   .mubinso-aside { position: static; }
@@ -829,9 +808,6 @@ strong { font-weight: 700; }
   .spec-thumb { width: 44px; height: 44px; border-radius: 12px; }
   .spec-label { font-size: 11px; }
   .spec-val { font-size: 13px; }
-  .price-common-list { grid-template-columns: 1fr; gap: 8px; }
-  .price-common-list li { padding: 12px 13px; gap: 10px; }
-  .common-thumb { width: 50px; height: 50px; border-radius: 12px; }
 
   .faq-q { padding: 15px 14px; gap: 10px; font-size: 14.5px; }
   .faq-a { padding: 0 14px 15px; font-size: 13.5px; }
