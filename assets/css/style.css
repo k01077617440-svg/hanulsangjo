@@ -839,3 +839,17 @@ strong { font-weight: 700; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- 대표님 전용 방문자 배지 (JS가 대표님 기기에만 DOM을 만듦) ---------- */
+.owner-visit-bar {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px;
+  padding: 6px 12px; min-height: 32px;
+  background: var(--forest-700); color: #F1EADB;
+  border-bottom: 1px solid rgba(184, 146, 90, .55);
+  font-size: 12.5px; line-height: 1.4; letter-spacing: .01em; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.owner-visit-bar .ovb-ico { font-size: 13px; line-height: 1; }
+.owner-visit-bar .ovb-num { color: #E4C58E; font-weight: 700; font-size: 13.5px; }
+.owner-visit-bar .ovb-sep { color: rgba(241, 234, 219, .5); }
+.owner-visit-bar.is-error { color: #E7C8C0; }
