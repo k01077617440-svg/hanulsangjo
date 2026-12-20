@@ -96,38 +96,27 @@
     });
   }
 
-  /* ---------- 4. 진행 사진 갤러리 (photos.json) + 라이트박스 + 배경음악 ---------- */
-  var galleryGrid = document.getElementById('galleryGrid');
-  var galleryTabs = document.getElementById('galleryTabs');
-  var galleryMore = document.getElementById('galleryMore');
-  var galleryMoreCount = document.getElementById('galleryMoreCount');
-  var galleryUpcoming = document.getElementById('galleryUpcoming');
+  /* ---------- 4. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
+  var albumGrid = document.getElementById('albumGrid');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
   var lightboxCaption = document.getElementById('lightboxCaption');
   var lightboxCounter = document.getElementById('lightboxCounter');
+  var lightboxAlbumTitle = document.getElementById('lightboxAlbumTitle');
+  var lightboxStrip = document.getElementById('lightboxStrip');
   var bgmBtn = document.getElementById('bgmBtn');
   var bgmLabel = document.getElementById('bgmLabel');
 
   var FALLBACK_CATEGORIES = [
-    { id: 'binso', label: '빈소 의전', caption: '빈소 제단과 조문 맞이', short: '빈소' },
-    { id: 'ipgwan', label: '입관 의전', caption: '입관 예식과 생화 꽃관·수의', short: '입관' },
-    { id: 'jangji', label: '장지 안치', caption: '봉안당·수목장·자연장 안치 의전', short: '장지' },
-    { id: 'vehicle', label: '의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량' }
+    { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-05.jpg' },
+    { id: 'ipgwan', label: '입관 사진', caption: '입관 예식과 생화 꽃관·수의', short: '입관', cover: 'assets/img/gallery/ipgwan-15.jpg' },
+    { id: 'jangji', label: '장지 사진', caption: '봉안당·수목장·자연장 안치 의전', short: '장지', cover: 'assets/img/gallery/jangji-15.jpg' },
+    { id: 'vehicle', label: '발인·의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량', cover: 'assets/img/gallery/vehicle-01.jpg' }
   ];
-  var galleryState = { categories: [], photos: [], filter: 'all', shown: 8, pageSize: 8, visible: [] };
-  var lastGalleryTrigger = null;
+  var galleryState = { categories: [], photos: [], albumId: null, albumPhotos: [] };
+  var lastAlbumTrigger = null;
   var lbIndex = 0;
-
-  function svgIcon(id) {
-    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('class', 'icon');
-    svg.setAttribute('aria-hidden', 'true');
-    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '#' + id);
-    svg.appendChild(use);
-    return svg;
-  }
+  var lbThumbs = [];
 
   function categoryInfo(id) {
     for (var i = 0; i < galleryState.categories.length; i++) {
@@ -136,139 +125,148 @@
     return { id: id, label: '', caption: '' };
   }
 
-  function filteredPhotos() {
-    if (galleryState.filter === 'all') return galleryState.photos;
-    return galleryState.photos.filter(function (p) { return p.category === galleryState.filter; });
+  function photosOf(id) {
+    return galleryState.photos.filter(function (p) { return p.category === id; });
   }
 
-  function renderTabs() {
-    if (!galleryTabs) return;
-    galleryTabs.innerHTML = '';
-    var tabs = [{ id: 'all', label: '전체', count: galleryState.photos.length }];
-    galleryState.categories.forEach(function (c) {
-      var n = galleryState.photos.filter(function (p) { return p.category === c.id; }).length;
-      tabs.push({ id: c.id, label: c.label, count: n });
-    });
-    tabs.forEach(function (t) {
-      if (!t.count) return;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'gallery-tab' + (galleryState.filter === t.id ? ' is-active' : '');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', galleryState.filter === t.id ? 'true' : 'false');
-      b.setAttribute('data-filter', t.id);
-      b.innerHTML = '';
-      var lab = document.createElement('span');
-      lab.textContent = t.label;
-      var cnt = document.createElement('span');
-      cnt.className = 'gallery-tab-count';
-      cnt.textContent = t.count;
-      b.appendChild(lab);
-      b.appendChild(cnt);
-      b.addEventListener('click', function () {
-        galleryState.filter = t.id;
-        galleryState.shown = galleryState.pageSize;
-        renderTabs();
-        renderGrid();
-      });
-      galleryTabs.appendChild(b);
-    });
-  }
-
-  function renderGrid() {
-    if (!galleryGrid) return;
-    var list = filteredPhotos();
-    galleryState.visible = list;
-    var slice = list.slice(0, galleryState.shown);
-    galleryGrid.innerHTML = '';
+  /* 대표 앨범 카드 4개 렌더링 */
+  function renderAlbums() {
+    if (!albumGrid) return;
+    albumGrid.innerHTML = '';
     var frag = document.createDocumentFragment();
-    slice.forEach(function (photo, idx) {
-      var info = categoryInfo(photo.category);
+    galleryState.categories.forEach(function (c) {
+      var list = photosOf(c.id);
+      if (!list.length) return;
+      var cover = c.cover || list[0].image;
+
       var li = document.createElement('li');
-      li.className = 'gallery-item gallery-item--photo';
+      li.className = 'album-item';
+
       var btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'gallery-thumb';
-      btn.setAttribute('aria-label', (photo.alt || info.label) + ' 크게 보기');
+      btn.className = 'album-card';
+      btn.setAttribute('data-album', c.id);
+      btn.setAttribute('aria-label', c.label + ' ' + list.length + '장 보기');
+
+      var ph = document.createElement('span');
+      ph.className = 'album-photo';
       var img = document.createElement('img');
-      img.src = photo.image;
-      img.alt = photo.alt || ((info.label || '') + ' — ' + (info.caption || ''));
-      img.loading = idx < 4 ? 'eager' : 'lazy';
+      img.src = cover;
+      img.alt = '';
+      img.loading = 'lazy';
       img.decoding = 'async';
-      var cap = document.createElement('span');
-      cap.className = 'gallery-thumb-cap';
-      cap.textContent = info.label || '';
-      btn.appendChild(img);
-      btn.appendChild(cap);
+      ph.appendChild(img);
+
+      var body = document.createElement('span');
+      body.className = 'album-body';
+      var title = document.createElement('strong');
+      title.className = 'album-title';
+      title.textContent = c.label;
+      var meta = document.createElement('span');
+      meta.className = 'album-meta';
+      var count = document.createElement('span');
+      count.className = 'album-count';
+      count.textContent = list.length + '장';
+      var more = document.createElement('span');
+      more.className = 'album-more';
+      more.textContent = '사진 보기 ›';
+      meta.appendChild(count);
+      meta.appendChild(more);
+      body.appendChild(title);
+      body.appendChild(meta);
+
+      btn.appendChild(ph);
+      btn.appendChild(body);
       btn.addEventListener('click', function () {
-        lastGalleryTrigger = btn;
-        openLightbox(idx);
+        lastAlbumTrigger = btn;
+        openAlbum(c.id);
       });
       li.appendChild(btn);
       frag.appendChild(li);
     });
-    galleryGrid.appendChild(frag);
-
-    var remaining = list.length - slice.length;
-    if (galleryMore) {
-      if (remaining > 0) {
-        galleryMore.hidden = false;
-        galleryMoreCount.textContent = '(' + remaining + '장)';
-      } else {
-        galleryMore.hidden = true;
-      }
-    }
-    renderUpcoming();
+    albumGrid.appendChild(frag);
   }
 
-  function renderUpcoming() {
-    if (!galleryUpcoming) return;
-    var up = galleryState.upcoming || [];
-    if (!up.length) { galleryUpcoming.hidden = true; return; }
-    galleryUpcoming.hidden = false;
-    galleryUpcoming.textContent = '앞으로 ' + up.map(function (u) { return u.label || u; }).join(' · ') + ' 사진도 차례로 등록해 드립니다.';
-  }
-
-  function openLightbox(idx) {
-    if (!lightbox || !galleryState.visible.length) return;
-    lbIndex = Math.max(0, Math.min(galleryState.visible.length - 1, idx));
+  /* 앨범 뷰어: 해당 카테고리 사진만 열기 */
+  function openAlbum(id) {
+    if (!lightbox) return;
+    var list = photosOf(id);
+    if (!list.length) return;
+    galleryState.albumId = id;
+    galleryState.albumPhotos = list;
+    lbIndex = 0;
+    renderStrip();
     updateLightbox();
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
     var closeBtn = lightbox.querySelector('.lightbox-close');
     if (closeBtn) closeBtn.focus();
+    if (typeof tryBgmPlay === 'function') tryBgmPlay();
+  }
+
+  function renderStrip() {
+    if (!lightboxStrip) return;
+    lightboxStrip.innerHTML = '';
+    lbThumbs = [];
+    galleryState.albumPhotos.forEach(function (photo, idx) {
+      var info = categoryInfo(photo.category);
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'album-strip-thumb';
+      b.setAttribute('aria-label', (info.short || info.label || '사진') + ' ' + (idx + 1) + '번째 사진 보기');
+      var timg = document.createElement('img');
+      timg.src = photo.image;
+      timg.alt = '';
+      timg.loading = 'lazy';
+      timg.decoding = 'async';
+      b.appendChild(timg);
+      b.addEventListener('click', function () { setLightboxIndex(idx); });
+      lbThumbs.push(b);
+      lightboxStrip.appendChild(b);
+    });
   }
 
   function updateLightbox() {
-    var p = galleryState.visible[lbIndex];
+    var p = galleryState.albumPhotos[lbIndex];
     if (!p) return;
     var info = categoryInfo(p.category);
-    lightboxImg.src = p.image;
-    lightboxImg.alt = p.alt || ((info.label || '') + ' — ' + (info.caption || ''));
-    lightboxCaption.textContent = (info.label || '') + (info.caption ? ' · ' + info.caption : '');
-    lightboxCounter.textContent = (lbIndex + 1) + ' / ' + galleryState.visible.length;
+    if (lightboxImg) {
+      lightboxImg.src = p.image;
+      lightboxImg.alt = p.alt || ((info.label || '') + ' — ' + (info.caption || ''));
+    }
+    if (lightboxAlbumTitle) lightboxAlbumTitle.textContent = info.label || '의전 사진';
+    if (lightboxCaption) lightboxCaption.textContent = info.caption || '';
+    if (lightboxCounter) lightboxCounter.textContent = (lbIndex + 1) + ' / ' + galleryState.albumPhotos.length;
+    lbThumbs.forEach(function (t, i) {
+      var active = i === lbIndex;
+      t.classList.toggle('is-active', active);
+      if (active) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    });
+    var activeThumb = lbThumbs[lbIndex];
+    if (activeThumb && lightboxStrip && lightboxStrip.scrollTo) {
+      var target = activeThumb.offsetLeft - (lightboxStrip.clientWidth - activeThumb.offsetWidth) / 2;
+      lightboxStrip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }
+
+  function setLightboxIndex(i) {
+    var len = galleryState.albumPhotos.length;
+    if (!len) return;
+    lbIndex = (i + len) % len;
+    updateLightbox();
   }
 
   function stepLightbox(delta) {
-    var len = galleryState.visible.length;
-    if (!len) return;
-    lbIndex = (lbIndex + delta + len) % len;
-    updateLightbox();
+    setLightboxIndex(lbIndex + delta);
   }
 
   function closeLightbox() {
     if (!lightbox || lightbox.hidden) return;
     lightbox.hidden = true;
     document.body.style.overflow = '';
-    if (lastGalleryTrigger && typeof lastGalleryTrigger.focus === 'function') lastGalleryTrigger.focus();
-    lastGalleryTrigger = null;
-  }
-
-  if (galleryMore) {
-    galleryMore.addEventListener('click', function () {
-      galleryState.shown += galleryState.pageSize;
-      renderGrid();
-    });
+    if (lastAlbumTrigger && typeof lastAlbumTrigger.focus === 'function') lastAlbumTrigger.focus();
+    lastAlbumTrigger = null;
   }
 
   if (lightbox) {
@@ -283,16 +281,22 @@
       else if (e.key === 'ArrowLeft') stepLightbox(-1);
       else if (e.key === 'ArrowRight') stepLightbox(1);
     });
-    // 모바일 좌우 스와이프
+    // 모바일 좌우 스와이프 (썸네일 스트립의 가로 스크롤은 제외)
     var touchX = null;
+    var touchY = null;
     lightbox.addEventListener('touchstart', function (e) {
-      if (e.touches && e.touches.length === 1) touchX = e.touches[0].clientX;
+      if (!e.touches || e.touches.length !== 1) return;
+      if (e.target.closest && e.target.closest('.album-strip')) { touchX = null; return; }
+      touchX = e.touches[0].clientX;
+      touchY = e.touches[0].clientY;
     }, { passive: true });
     lightbox.addEventListener('touchend', function (e) {
       if (touchX === null || !e.changedTouches || !e.changedTouches.length) return;
       var dx = e.changedTouches[0].clientX - touchX;
+      var dy = e.changedTouches[0].clientY - (touchY || 0);
       touchX = null;
-      if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+      touchY = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) stepLightbox(dx < 0 ? 1 : -1);
     }, { passive: true });
   }
 
@@ -300,20 +304,16 @@
     var categories = (data && Array.isArray(data.categories) && data.categories.length) ? data.categories : FALLBACK_CATEGORIES;
     var photos = (data && Array.isArray(data.photos)) ? data.photos.filter(function (p) { return p && p.image; }) : [];
     galleryState.categories = categories;
-    galleryState.upcoming = (data && Array.isArray(data.upcoming)) ? data.upcoming : [];
-    galleryState.pageSize = (data && data.pageSize) ? Math.max(4, parseInt(data.pageSize, 10) || 8) : 8;
     galleryState.photos = photos;
-    galleryState.shown = galleryState.pageSize;
     if (!photos.length) return;
-    renderTabs();
-    renderGrid();
+    renderAlbums();
   }
 
-  if (galleryGrid) {
+  if (albumGrid) {
     fetch('photos.json', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .then(initGallery)
-      .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 안내 카드를 그대로 둡니다 */ });
+      .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 앨범 카드를 그대로 둡니다 */ });
   }
 
   /* ---------- 5. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
