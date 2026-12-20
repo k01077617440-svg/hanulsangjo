@@ -95,6 +95,8 @@
     if (cleanupHistoryTimer) { clearTimeout(cleanupHistoryTimer); cleanupHistoryTimer = null; }
   }
 
+  var popBackTries = 0;
+
   window.addEventListener('popstate', function () {
     // 방금 직접 닫으며 정리하는 history.back()이면 무시(아직 모달 상태면 한 칸 더 물러남)
     if (modalHistoryCleaning) {
@@ -102,9 +104,19 @@
       return;
     }
     var state = history.state && history.state[MODAL_HISTORY_KEY];
-    if (modal && !modal.hidden && state !== 'video') closeVideo({ fromPopstate: true });
-    if (lightbox && !lightbox.hidden && state !== 'gallery') closeLightbox({ fromPopstate: true });
-    if (videoListModal && !videoListModal.hidden && state !== 'videoList') closeVideoList({ fromPopstate: true });
+    var changed = false;
+    if (modal && !modal.hidden && state !== 'video') { closeVideo({ fromPopstate: true }); changed = true; }
+    if (lightbox && !lightbox.hidden && state !== 'gallery') { closeLightbox({ fromPopstate: true }); changed = true; }
+    if (videoListModal && !videoListModal.hidden && state !== 'videoList') { closeVideoList({ fromPopstate: true }); changed = true; }
+    // 유튜브 iframe 등이 끼워 넣은 같은 상태의 히스토리 엔트리에 걸려 화면 변화가 없으면,
+    // 뒤로 가기를 누른 사람의 의도대로 상태가 바뀌는 엔트리까지 한 칸 더 물러난다.
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden);
+    if (!changed && anyOpen && state && popBackTries < 8) {
+      popBackTries++;
+      history.back();
+    } else {
+      popBackTries = 0;
+    }
   });
 
   /* ---------- 4-0. 모달 본문 스크롤 잠금 (여러 모달이 겹쳐 열릴 때 한쪽만 닫혀도 유지) ---------- */
@@ -176,11 +188,21 @@
     if (closeBtn) closeBtn.focus();
   }
 
+  // iframe을 빈 주소로 네비게이트하면 히스토리 엔트리가 하나 더 생기므로,
+  // 같은 모양의 새 iframe으로 교체해 재생만 깔끔히 끊는다(히스토리 추가 없음)
+  function resetVideoFrame() {
+    if (!frame || !frame.parentNode) return;
+    var fresh = frame.cloneNode(false);
+    fresh.src = 'about:blank';
+    frame.parentNode.replaceChild(fresh, frame);
+    frame = fresh;
+  }
+
   function closeVideo(opts) {
     if (!modal || modal.hidden) return;
     var fromPopstate = !!(opts && opts.fromPopstate);
     modal.hidden = true;
-    if (frame) frame.src = 'about:blank';
+    resetVideoFrame();
     syncBodyScrollLock();
     if (typeof resumeBgmAfterVideo === 'function') resumeBgmAfterVideo();
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
