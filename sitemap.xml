@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://hanulsangjo.co.kr/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <image:image>
+      <image:loc>https://hanulsangjo.co.kr/assets/img/og-image.jpg</image:loc>
+      <image:title>한울 후불 상조 — 100% 후불제 장례 24시간 상담</image:title>
+    </image:image>
+    <image:image>
+      <image:loc>https://hanulsangjo.co.kr/assets/img/hero-hanji.jpg</image:loc>
+      <image:title>한울 후불 상조 — 한지 공간과 국화</image:title>
+    </image:image>
+  </url>
+</urlset>

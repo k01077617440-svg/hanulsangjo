@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="#2F4538" stroke="#B8925A" stroke-width="3"/>
+  <rect x="9" y="9" width="46" height="46" rx="10" fill="none" stroke="#B8925A" stroke-width="1.5" opacity=".85"/>
+  <text x="32" y="45" font-family="'Noto Serif KR','Nanum Myeongjo','Batang',serif" font-size="35" font-weight="700" text-anchor="middle" fill="#FAF8F4">한</text>
+</svg>

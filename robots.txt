@@ -1,0 +1,17 @@
+# 한울 후불 상조 — 공식 홈페이지 (https://hanulsangjo.co.kr/)
+User-agent: *
+Allow: /
+
+User-agent: Yeti
+Allow: /
+
+User-agent: NaverBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: bingbot
+Allow: /
+
+Sitemap: https://hanulsangjo.co.kr/sitemap.xml

@@ -1,0 +1,48 @@
+{
+  "_comment": "고객 장례 진행 사진(갤러리) 데이터입니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② 아래 slots 항목의 image 에 'assets/img/gallery/파일명.jpg' 를 입력하세요. image 가 null 인 항목은 '사진 등록 준비 중' 안내 카드로 표시됩니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요(얼굴·영정·열린 관 등 민감한 부분은 제외).",
+  "updatedAt": "2026-12-20",
+  "slots": [
+    {
+      "id": "binso",
+      "label": "빈소 의전",
+      "caption": "빈소 제단과 조문 맞이",
+      "image": null,
+      "alt": ""
+    },
+    {
+      "id": "ipgwan",
+      "label": "입관 및 꽃장식",
+      "caption": "입관 예식과 꽃장식",
+      "image": null,
+      "alt": ""
+    },
+    {
+      "id": "balin",
+      "label": "발인 의전",
+      "caption": "발인 행렬과 운구 의전",
+      "image": null,
+      "alt": ""
+    },
+    {
+      "id": "jangji",
+      "label": "장지 동행",
+      "caption": "화장장·장지까지 끝까지 동행",
+      "image": null,
+      "alt": ""
+    },
+    {
+      "id": "vehicle",
+      "label": "의전 차량",
+      "caption": "리무진·의전 차량 운행",
+      "image": null,
+      "alt": ""
+    },
+    {
+      "id": "memorial",
+      "label": "추모 공간",
+      "caption": "조문객을 맞이하는 차분한 공간",
+      "image": null,
+      "alt": ""
+    }
+  ]
+}
