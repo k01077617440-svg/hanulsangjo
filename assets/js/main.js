@@ -1,7 +1,7 @@
 /* ==========================================================================
    한울 후불 상조 — 공식 홈페이지 스크립트
-   1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) FAQ 아코디언
-   4) 쇼츠 재생 모달       5) 진행 사진 갤러리 (photos.json)
+   1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) 쇼츠 재생 모달
+   4) 진행 사진 갤러리 (photos.json)
    ========================================================================== */
 (function () {
   'use strict';
@@ -43,33 +43,7 @@
     });
   }
 
-  /* ---------- 3. FAQ 아코디언 ---------- */
-  var faqButtons = Array.prototype.slice.call(document.querySelectorAll('.faq-q'));
-  faqButtons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var expanded = btn.getAttribute('aria-expanded') === 'true';
-      var panel = document.getElementById(btn.getAttribute('aria-controls'));
-      var item = btn.closest('.faq-item');
-      // 다른 열린 항목은 닫기
-      faqButtons.forEach(function (other) {
-        if (other === btn) return;
-        var otherPanel = document.getElementById(other.getAttribute('aria-controls'));
-        other.setAttribute('aria-expanded', 'false');
-        if (otherPanel) otherPanel.hidden = true;
-        var otherItem = other.closest('.faq-item');
-        if (otherItem) otherItem.classList.remove('is-open');
-      });
-      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-      if (panel) panel.hidden = expanded;
-      if (item) item.classList.toggle('is-open', !expanded);
-    });
-  });
-  faqButtons.forEach(function (btn) {
-    var item = btn.closest('.faq-item');
-    if (item && btn.getAttribute('aria-expanded') === 'true') item.classList.add('is-open');
-  });
-
-  /* ---------- 4. 쇼츠 재생 모달 ---------- */
+  /* ---------- 3. 쇼츠 재생 모달 ---------- */
   var modal = document.getElementById('videoModal');
   var modalTitle = document.getElementById('videoModalTitle');
   var frame = document.getElementById('videoFrame');
@@ -104,7 +78,7 @@
     lastTrigger = null;
   }
 
-  document.querySelectorAll('.video-card[data-video-id], .video-row[data-video-id]').forEach(function (card) {
+  document.querySelectorAll('.video-row[data-video-id]').forEach(function (card) {
     card.addEventListener('click', function (e) {
       // 새 창으로 열기(컨트롤/휠클릭)를 원하는 사용자는 그대로 링크 이동
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -122,7 +96,7 @@
     });
   }
 
-  /* ---------- 5. 진행 사진 갤러리 (photos.json) + 라이트박스 + 배경음악 ---------- */
+  /* ---------- 4. 진행 사진 갤러리 (photos.json) + 라이트박스 + 배경음악 ---------- */
   var galleryGrid = document.getElementById('galleryGrid');
   var galleryTabs = document.getElementById('galleryTabs');
   var galleryMore = document.getElementById('galleryMore');
@@ -342,7 +316,7 @@
       .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 안내 카드를 그대로 둡니다 */ });
   }
 
-  /* ---------- 6. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
+  /* ---------- 5. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
   var bgm = null;
   var bgmWanted = true;      // 방문자가 끄기 전까지는 재생을 원함
   var bgmUserStopped = false;
