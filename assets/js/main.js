@@ -506,8 +506,11 @@
     }
   }
 
-  function unmuteAfterGesture() {
+  function unmuteAfterGesture(e) {
     if (!bgmWanted || bgmUserStopped) return;
+    // 배경음악 버튼을 누른 터치라면 켜고 끄기는 버튼 click 핸들러가 판단하게 맡긴다
+    // (여기서 먼저 재생해 버리면 같은 탭의 click 이 곧바로 '끄기'로 뒤집는 문제가 생김)
+    if (e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
     tryBgmPlay();
   }
   function attachBgmUnlock() {
