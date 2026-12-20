@@ -366,12 +366,37 @@ strong { font-weight: 700; }
 .price-amount strong { font-family: var(--font-serif); font-weight: 700; font-size: clamp(2.4rem, 4vw, 3.15rem); line-height: 1.05; letter-spacing: -.01em; }
 .price-amount span { font-size: 17px; font-weight: 600; color: var(--ink-soft); }
 .price-desc { margin: 0 0 14px; color: var(--ink-soft); font-size: 14.5px; line-height: 1.6; min-height: 46px; }
-.price-features {
-  flex: 1; display: flex; flex-direction: column; gap: 8px; margin: 0 0 20px;
-  padding: 15px 0 0; border-top: 1px dashed var(--line); font-size: 14px; color: var(--ink-soft);
+.price-spec {
+  flex: 1; display: flex; flex-direction: column; margin: 0 0 20px;
+  padding: 4px 0 0; border-top: 1px dashed var(--line); font-size: 13.5px;
 }
-.price-features li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.55; }
-.price-features .icon { margin-top: 3px; font-size: 15px; color: var(--bronze-deep); stroke-width: 2.4; }
+.spec-row {
+  display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: baseline;
+  padding: 8px 0; border-bottom: 1px solid var(--line-soft);
+}
+.spec-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.spec-row dt { color: var(--ink-mute); font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.spec-row dd { margin: 0; color: var(--ink); font-weight: 500; line-height: 1.55; }
+.spec-line { display: block; }
+.spec-sub { color: var(--ink-mute); font-size: 12px; font-weight: 400; }
+.spec-none { color: var(--ink-mute); }
+.price-common {
+  margin-top: 22px; padding: 22px 24px 24px;
+  background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.price-common-head { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.price-common-head h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.08rem, 1.5vw, 1.25rem); color: var(--ink);
+}
+.price-common-head h3 .icon { font-size: 18px; color: var(--bronze-deep); stroke-width: 2.4; }
+.price-common-head p { margin: 0; font-size: 13px; color: var(--ink-soft); }
+.price-common-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.price-common-list li { padding: 14px 16px; background: var(--sage-50); border: 1px solid var(--line-soft); border-radius: 14px; }
+.common-label { margin: 0 0 5px; font-size: 12px; font-weight: 700; letter-spacing: .05em; color: var(--bronze-deep); }
+.common-desc { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--ink); }
+.common-desc strong { color: var(--forest); }
 .price-note {
   display: flex; align-items: center; justify-content: center; gap: 9px; flex-wrap: wrap;
   width: fit-content; max-width: 100%; margin: clamp(24px, 3vw, 36px) auto 0; padding: 13px 24px;
@@ -684,6 +709,8 @@ strong { font-weight: 700; }
   .price-card { padding: 22px 20px 20px; }
   .price-card--featured { transform: none; }
   .price-desc { min-height: 0; margin-bottom: 12px; }
+  .price-common { margin-top: 16px; padding: 18px 18px 20px; }
+  .price-common-list { grid-template-columns: repeat(2, 1fr); }
 
   .mubinso-grid { grid-template-columns: 1fr; }
   .mubinso-aside { position: static; }
@@ -766,6 +793,11 @@ strong { font-weight: 700; }
   .gallery-slot strong { font-size: 15px; }
   .gallery-slot span { font-size: 11px; }
   .gallery-slot small { font-size: 10.5px; padding: 1px 8px; }
+
+  .spec-row { grid-template-columns: 86px 1fr; gap: 8px; padding: 7px 0; }
+  .spec-row dt { font-size: 12px; }
+  .price-common-list { grid-template-columns: 1fr; gap: 8px; }
+  .price-common-list li { padding: 12px 14px; }
 
   .faq-q { padding: 15px 14px; gap: 10px; font-size: 14.5px; }
   .faq-a { padding: 0 14px 15px; font-size: 13.5px; }
