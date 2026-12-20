@@ -71,8 +71,21 @@
 
   function stepBackForHistoryCleanup() {
     if (cleanupHistoryTimer) clearTimeout(cleanupHistoryTimer);
-    cleanupHistoryTimer = setTimeout(cancelHistoryCleanup, 600);
     history.back();
+    cleanupHistoryTimer = setTimeout(checkHistoryCleanup, 150);
+  }
+
+  function checkHistoryCleanup() {
+    cleanupHistoryTimer = null;
+    if (!modalHistoryCleaning) return;
+    // 유튜브 iframe 등이 끼워 넣은 히스토리 엔트리에 걸려 아직 모달 상태가 남아 있으면 한 칸 더 물러난다
+    if (cleanupHistoryType && cleanupHistoryTries < 8 &&
+        history.state && history.state[MODAL_HISTORY_KEY] === cleanupHistoryType) {
+      cleanupHistoryTries++;
+      stepBackForHistoryCleanup();
+      return;
+    }
+    cancelHistoryCleanup();
   }
 
   function cancelHistoryCleanup() {
@@ -83,16 +96,9 @@
   }
 
   window.addEventListener('popstate', function () {
-    // 방금 직접 닫으며 정리하는 history.back()이면 무시하되,
-    // 유튜브 iframe 등이 끼워 넣은 히스토리 엔트리에 걸려 아직 모달 상태가 남아 있으면 한 칸 더 물러난다
+    // 방금 직접 닫으며 정리하는 history.back()이면 무시(아직 모달 상태면 한 칸 더 물러남)
     if (modalHistoryCleaning) {
-      if (cleanupHistoryType && cleanupHistoryTries < 8 &&
-          history.state && history.state[MODAL_HISTORY_KEY] === cleanupHistoryType) {
-        cleanupHistoryTries++;
-        stepBackForHistoryCleanup();
-        return;
-      }
-      cancelHistoryCleanup();
+      checkHistoryCleanup();
       return;
     }
     if (modal && !modal.hidden) closeVideo({ fromPopstate: true });
