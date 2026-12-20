@@ -596,10 +596,8 @@
     }
     if (!owner) owner = readStore('localStorage', OWNER_KEY) === '1';
 
-    // 2) 한국시간(KST) 기준 오늘 날짜 키
-    var now = new Date();
-    var kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
-    var today = kst.toISOString().slice(0, 10); // YYYY-MM-DD
+    // 2) 한국시간(KST, UTC+9) 기준 오늘 날짜 키 — 기기 시간대와 상관없이 항상 같은 날짜
+    var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // YYYY-MM-DD
 
     var counted = readStore('sessionStorage', VISIT_KEY) === today;
     var inc = !counted;
