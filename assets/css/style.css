@@ -301,7 +301,7 @@ strong { font-weight: 700; }
 .fact strong { display: block; font-size: 15.5px; color: var(--ink); line-height: 1.3; }
 .fact span { display: block; font-size: 12.5px; color: var(--ink-soft); line-height: 1.4; }
 
-/* ---------- 2. 왜 한울 ---------- */
+/* ---------- 5. 왜 한울 ---------- */
 .why { background: var(--ivory); }
 .why-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(22px, 3.6vw, 46px); align-items: stretch; }
 .why-figure {
@@ -346,7 +346,7 @@ strong { font-weight: 700; }
 .step strong { font-size: 15.5px; color: var(--ink); line-height: 1.35; }
 .step > span:last-child { font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
 
-/* ---------- 3. 가격 ---------- */
+/* ---------- 4. 가격 ---------- */
 .price { background: linear-gradient(180deg, #F5F0E5 0%, #F0E9DA 100%); }
 .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
 .price-card {
@@ -382,8 +382,8 @@ strong { font-weight: 700; }
 .price-note strong { color: var(--forest); }
 .price-note a { color: var(--forest); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- 4. 무빈소 2일장 & 임종 대처 ---------- */
-.mubinso { background: var(--ivory); }
+/* ---------- 6. 무빈소 2일장 & 임종 대처 ---------- */
+.mubinso { background: var(--ivory); border-top: 1px solid var(--line-soft); }
 .mubinso-grid { display: grid; grid-template-columns: 1.14fr .86fr; gap: clamp(18px, 2.8vw, 36px); align-items: start; }
 .timeline { display: flex; flex-direction: column; gap: 16px; }
 .day {
@@ -453,7 +453,7 @@ strong { font-weight: 700; }
 }
 .tip-phone .icon { font-size: 19px; }
 
-/* ---------- 5. 영상 ---------- */
+/* ---------- 2. 영상 ---------- */
 .videos { background: linear-gradient(180deg, #F4EFE4 0%, #EFE8D9 100%); }
 .video-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .video-card {
@@ -518,7 +518,7 @@ strong { font-weight: 700; }
 .video-modal-foot a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; color: var(--forest); text-decoration: underline; text-underline-offset: 3px; }
 .video-modal-hint { margin: 4px 0 0; font-size: 11.5px; color: var(--ink-mute); }
 
-/* ---------- 6. 갤러리 ---------- */
+/* ---------- 3. 갤러리 ---------- */
 .gallery { background: var(--ivory); }
 .gallery-note {
   display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
