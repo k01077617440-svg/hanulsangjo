@@ -401,10 +401,10 @@
 
   function getBgm() {
     if (!bgm) {
-      bgm = new Audio('assets/audio/gallery-bgm.mp3');
+      bgm = new Audio('assets/audio/gallery-bgm.mp3?v=20261221j');
       bgm.loop = true;
       bgm.preload = 'auto';
-      bgm.volume = 0.35;
+      bgm.volume = 0.2;
       bgm.addEventListener('playing', function () { setBgmUi(true); });
       bgm.addEventListener('pause', function () { setBgmUi(false); });
     }
