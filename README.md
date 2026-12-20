@@ -14,7 +14,7 @@ assets/
   css/style.css
   js/main.js
   icons/favicon.svg
-  img/          ← 최적화 이미지 (히어로·섹션·쇼츠 포스터·og-image·logo)
+  img/          ← 최적화 이미지 (히어로·섹션·쇼츠 포스터·og-image·hanul-logo.png·favicon.png·apple-touch-icon.png)
 ```
 
 검수용 이미지 생성·스크린샷 도구는 배포 폴더 밖 `work/hanul-homepage-qa/` 에 있습니다.
