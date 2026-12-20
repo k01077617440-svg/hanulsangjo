@@ -1,7 +1,7 @@
 /* ==========================================================================
    한울 후불 상조 — 공식 홈페이지 스크립트
-   1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) 쇼츠 재생 모달
-   4) 진행 사진 갤러리 (photos.json)
+   1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) 모달 히스토리(뒤로 가기)
+   4) 쇼츠 재생 모달   5) 진행 사진 갤러리 (photos.json)   6) 배경음악
    ========================================================================== */
 (function () {
   'use strict';
@@ -43,7 +43,36 @@
     });
   }
 
-  /* ---------- 3. 쇼츠 재생 모달 ---------- */
+  /* ---------- 3. 모달 히스토리 (뒤로 가기 시 모달만 닫고 메인 복귀) ---------- */
+  var MODAL_HISTORY_KEY = 'hanulModal';
+  var modalHistoryCleaning = false;
+
+  // 모달을 열 때 히스토리 엔트리를 하나 쌓아 두어, 뒤로 가기가 페이지를 벗어나지 않게 한다
+  function pushModalHistory(type) {
+    if (history.state && history.state[MODAL_HISTORY_KEY] === type) return; // 이미 같은 모달 상태면 중복 push 방지
+    var st = Object.assign({}, history.state || {});
+    st[MODAL_HISTORY_KEY] = type;
+    try {
+      history.pushState(st, '', location.href);
+    } catch (err) { /* pushState를 못 쓰는 환경에서도 모달은 그대로 동작 */ }
+  }
+
+  // X·배경 클릭·Esc로 직접 닫았을 때 push해 둔 엔트리를 제거한다
+  function releaseModalHistory(type) {
+    if (!history.state || history.state[MODAL_HISTORY_KEY] !== type) return;
+    modalHistoryCleaning = true;
+    history.back();
+    setTimeout(function () { modalHistoryCleaning = false; }, 500);
+  }
+
+  window.addEventListener('popstate', function () {
+    // 방금 직접 닫으며 정리한 history.back()이면 무시
+    if (modalHistoryCleaning) { modalHistoryCleaning = false; return; }
+    if (modal && !modal.hidden) closeVideo({ fromPopstate: true });
+    if (lightbox && !lightbox.hidden) closeLightbox({ fromPopstate: true });
+  });
+
+  /* ---------- 4. 쇼츠 재생 모달 ---------- */
   var modal = document.getElementById('videoModal');
   var modalTitle = document.getElementById('videoModalTitle');
   var frame = document.getElementById('videoFrame');
@@ -63,19 +92,22 @@
     if (modalLink) modalLink.href = href;
     modal.hidden = false;
     document.body.style.overflow = 'hidden';
+    pushModalHistory('video');
     if (typeof pauseBgmForVideo === 'function') pauseBgmForVideo();
     var closeBtn = modal.querySelector('.modal-close');
     if (closeBtn) closeBtn.focus();
   }
 
-  function closeVideo() {
+  function closeVideo(opts) {
     if (!modal || modal.hidden) return;
+    var fromPopstate = !!(opts && opts.fromPopstate);
     modal.hidden = true;
     if (frame) frame.src = 'about:blank';
     document.body.style.overflow = '';
     if (typeof resumeBgmAfterVideo === 'function') resumeBgmAfterVideo();
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
     lastTrigger = null;
+    if (!fromPopstate) releaseModalHistory('video');
   }
 
   document.querySelectorAll('.video-row[data-video-id]').forEach(function (card) {
@@ -96,7 +128,7 @@
     });
   }
 
-  /* ---------- 4. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
+  /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
   var albumGrid = document.getElementById('albumGrid');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
@@ -199,6 +231,7 @@
     updateLightbox();
     lightbox.hidden = false;
     document.body.style.overflow = 'hidden';
+    pushModalHistory('gallery');
     var closeBtn = lightbox.querySelector('.lightbox-close');
     if (closeBtn) closeBtn.focus();
     if (typeof tryBgmPlay === 'function') tryBgmPlay();
@@ -261,12 +294,14 @@
     setLightboxIndex(lbIndex + delta);
   }
 
-  function closeLightbox() {
+  function closeLightbox(opts) {
     if (!lightbox || lightbox.hidden) return;
+    var fromPopstate = !!(opts && opts.fromPopstate);
     lightbox.hidden = true;
     document.body.style.overflow = '';
     if (lastAlbumTrigger && typeof lastAlbumTrigger.focus === 'function') lastAlbumTrigger.focus();
     lastAlbumTrigger = null;
+    if (!fromPopstate) releaseModalHistory('gallery');
   }
 
   if (lightbox) {
@@ -316,7 +351,7 @@
       .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 앨범 카드를 그대로 둡니다 */ });
   }
 
-  /* ---------- 5. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
+  /* ---------- 6. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
   var bgm = null;
   var bgmWanted = true;      // 방문자가 끄기 전까지는 재생을 원함
   var bgmUserStopped = false;
