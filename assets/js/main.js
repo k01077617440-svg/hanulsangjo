@@ -560,6 +560,32 @@
     }
   }
 
+  /* 페이지를 벗어날 때(다른 앱·탭 전환, 창 닫기, 화면 끄기, 뒤로 가기 등) 배경음악 즉시 정지.
+     방문자가 끈 것은 아니므로 bgmWanted/bgmUserStopped 는 건드리지 않고,
+     버튼 UI만 꺼짐 상태로 맞춘다. 다시 돌아오면 터치(또는 버튼 클릭)로 자연스럽게 재생된다. */
+  function pauseBgm() {
+    if (bgm && !bgm.paused) bgm.pause();
+    setBgmUi(false);
+  }
+
+  function resumeBgmAfterReturn() {
+    if (document.hidden) return;
+    if (!bgmWanted || bgmUserStopped) return;
+    if (videoModalOpenNow()) return;
+    if (bgm && !bgm.paused) return;
+    tryBgmPlay();
+    if (bgm && bgm.paused) attachBgmUnlock();
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseBgm();
+    else resumeBgmAfterReturn();
+  });
+  window.addEventListener('pagehide', function () { pauseBgm(); });
+  window.addEventListener('blur', function () { pauseBgm(); });
+  window.addEventListener('focus', function () { resumeBgmAfterReturn(); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) resumeBgmAfterReturn(); });
+
   /* ---------- 7. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
      - 모든 방문자는 접속 시 뒤에서 조용히 +1 (같은 세션·같은 날에는 한 번만).
      - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기)에만 DOM을 만들고,
