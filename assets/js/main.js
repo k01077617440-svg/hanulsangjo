@@ -46,6 +46,9 @@
   /* ---------- 3. 모달 히스토리 (뒤로 가기 시 모달만 닫고 메인 복귀) ---------- */
   var MODAL_HISTORY_KEY = 'hanulModal';
   var modalHistoryCleaning = false;
+  var cleanupHistoryType = null;
+  var cleanupHistoryTries = 0;
+  var cleanupHistoryTimer = null;
 
   // 모달을 열 때 히스토리 엔트리를 하나 쌓아 두어, 뒤로 가기가 페이지를 벗어나지 않게 한다
   function pushModalHistory(type) {
@@ -61,13 +64,37 @@
   function releaseModalHistory(type) {
     if (!history.state || history.state[MODAL_HISTORY_KEY] !== type) return;
     modalHistoryCleaning = true;
+    cleanupHistoryType = type;
+    cleanupHistoryTries = 0;
+    stepBackForHistoryCleanup();
+  }
+
+  function stepBackForHistoryCleanup() {
+    if (cleanupHistoryTimer) clearTimeout(cleanupHistoryTimer);
+    cleanupHistoryTimer = setTimeout(cancelHistoryCleanup, 600);
     history.back();
-    setTimeout(function () { modalHistoryCleaning = false; }, 500);
+  }
+
+  function cancelHistoryCleanup() {
+    modalHistoryCleaning = false;
+    cleanupHistoryType = null;
+    cleanupHistoryTries = 0;
+    if (cleanupHistoryTimer) { clearTimeout(cleanupHistoryTimer); cleanupHistoryTimer = null; }
   }
 
   window.addEventListener('popstate', function () {
-    // 방금 직접 닫으며 정리한 history.back()이면 무시
-    if (modalHistoryCleaning) { modalHistoryCleaning = false; return; }
+    // 방금 직접 닫으며 정리하는 history.back()이면 무시하되,
+    // 유튜브 iframe 등이 끼워 넣은 히스토리 엔트리에 걸려 아직 모달 상태가 남아 있으면 한 칸 더 물러난다
+    if (modalHistoryCleaning) {
+      if (cleanupHistoryType && cleanupHistoryTries < 8 &&
+          history.state && history.state[MODAL_HISTORY_KEY] === cleanupHistoryType) {
+        cleanupHistoryTries++;
+        stepBackForHistoryCleanup();
+        return;
+      }
+      cancelHistoryCleanup();
+      return;
+    }
     if (modal && !modal.hidden) closeVideo({ fromPopstate: true });
     if (lightbox && !lightbox.hidden) closeLightbox({ fromPopstate: true });
   });
