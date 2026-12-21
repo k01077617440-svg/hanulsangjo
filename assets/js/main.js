@@ -1,7 +1,7 @@
 /* ==========================================================================
    한울 후불 상조 — 공식 홈페이지 스크립트
    1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) 모달 히스토리(뒤로 가기)
-   4) 쇼츠 재생 모달   5) 진행 사진 갤러리 (photos.json)   6) 배경음악
+   4) 쇼츠 재생 모달   5) 진행 사진 갤러리 (photos.json)   6) 방문자 수 집계
    ========================================================================== */
 (function () {
   'use strict';
@@ -190,7 +190,6 @@
     modal.hidden = false;
     syncBodyScrollLock();
     pushModalHistory('video');
-    if (typeof pauseBgmForVideo === 'function') pauseBgmForVideo();
     var closeBtn = modal.querySelector('.modal-close');
     if (closeBtn) closeBtn.focus();
   }
@@ -211,7 +210,6 @@
     modal.hidden = true;
     resetVideoFrame();
     syncBodyScrollLock();
-    if (typeof resumeBgmAfterVideo === 'function') resumeBgmAfterVideo();
     if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
     lastTrigger = null;
     if (!fromPopstate) releaseModalHistory('video');
@@ -252,8 +250,6 @@
   var lightboxCounter = document.getElementById('lightboxCounter');
   var lightboxAlbumTitle = document.getElementById('lightboxAlbumTitle');
   var lightboxStrip = document.getElementById('lightboxStrip');
-  var bgmBtn = document.getElementById('bgmBtn');
-  var bgmLabel = document.getElementById('bgmLabel');
 
   var FALLBACK_CATEGORIES = [
     { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-05.jpg' },
@@ -350,7 +346,6 @@
     pushModalHistory('gallery');
     var closeBtn = lightbox.querySelector('.lightbox-close');
     if (closeBtn) closeBtn.focus();
-    if (typeof tryBgmPlay === 'function') tryBgmPlay();
   }
 
   function renderStrip() {
@@ -467,129 +462,7 @@
       .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 앨범 카드를 그대로 둡니다 */ });
   }
 
-  /* ---------- 6. 갤러리 배경음악 (자동 재생 시도 + 첫 클릭 시 재생) ---------- */
-  var bgm = null;
-  var bgmWanted = true;      // 방문자가 끄기 전까지는 재생을 원함
-  var bgmUserStopped = false;
-  var bgmPausedByVideo = false;
-
-  function setBgmUi(playing) {
-    if (!bgmBtn) return;
-    bgmBtn.classList.toggle('is-playing', !!playing);
-    bgmBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
-    if (bgmLabel) bgmLabel.textContent = playing ? '배경음악 재생 중 (끄기)' : '배경음악 켜기';
-    var ico = bgmBtn.querySelector('.bgm-ico');
-    if (ico) ico.textContent = playing ? '🔊' : '🎵';
-  }
-
-  function getBgm() {
-    if (!bgm) {
-      bgm = new Audio('assets/audio/gallery-bgm.mp3?v=20261221j');
-      bgm.loop = true;
-      bgm.preload = 'auto';
-      bgm.volume = 0.2;
-      bgm.addEventListener('playing', function () { setBgmUi(true); });
-      bgm.addEventListener('pause', function () { setBgmUi(false); });
-    }
-    return bgm;
-  }
-
-  function tryBgmPlay() {
-    if (!bgmWanted || bgmUserStopped) return;
-    var a = getBgm();
-    if (videoModalOpenNow()) return;
-    var p = a.play();
-    if (p && typeof p.catch === 'function') {
-      p.then(function () { detachBgmUnlock(); }).catch(function () { attachBgmUnlock(); });
-    } else {
-      detachBgmUnlock();
-    }
-  }
-
-  function unmuteAfterGesture(e) {
-    if (!bgmWanted || bgmUserStopped) return;
-    // 배경음악 버튼을 누른 터치라면 켜고 끄기는 버튼 click 핸들러가 판단하게 맡긴다
-    // (여기서 먼저 재생해 버리면 같은 탭의 click 이 곧바로 '끄기'로 뒤집는 문제가 생김)
-    if (e && e.target && e.target.closest && e.target.closest('#bgmBtn')) return;
-    tryBgmPlay();
-  }
-  function attachBgmUnlock() {
-    document.addEventListener('pointerdown', unmuteAfterGesture, { once: true, capture: true, passive: true });
-    document.addEventListener('touchstart', unmuteAfterGesture, { once: true, capture: true, passive: true });
-    document.addEventListener('keydown', unmuteAfterGesture, { once: true, capture: true });
-  }
-  function detachBgmUnlock() {
-    document.removeEventListener('pointerdown', unmuteAfterGesture, { capture: true });
-    document.removeEventListener('touchstart', unmuteAfterGesture, { capture: true });
-    document.removeEventListener('keydown', unmuteAfterGesture, { capture: true });
-  }
-
-  function bgmOn() {
-    bgmUserStopped = false;
-    bgmWanted = true;
-    tryBgmPlay();
-  }
-  function bgmOff() {
-    bgmUserStopped = true;
-    bgmWanted = false;
-    detachBgmUnlock();
-    if (bgm) bgm.pause();
-    setBgmUi(false);
-  }
-
-  if (bgmBtn) {
-    bgmBtn.addEventListener('click', function () {
-      if (bgmWanted && !bgmUserStopped && bgm && !bgm.paused) bgmOff();
-      else bgmOn();
-    });
-    // 페이지 로드 직후 자동 재생 시도 → 차단되면 첫 클릭/터치/키 입력에서 재생
-    tryBgmPlay();
-    if (bgm && bgm.paused) attachBgmUnlock();
-  }
-
-  function videoModalOpenNow() {
-    return !!(modal && !modal.hidden);
-  }
-  function pauseBgmForVideo() {
-    if (bgm && !bgm.paused) { bgmPausedByVideo = true; bgm.pause(); }
-    else { bgmPausedByVideo = false; }
-  }
-  function resumeBgmAfterVideo() {
-    if (!bgmPausedByVideo) return;
-    bgmPausedByVideo = false;
-    if (bgm && bgmWanted && !bgmUserStopped) {
-      var p2 = bgm.play();
-      if (p2 && typeof p2.catch === 'function') p2.catch(function () {});
-    }
-  }
-
-  /* 페이지를 벗어날 때(다른 앱·탭 전환, 창 닫기, 화면 끄기, 뒤로 가기 등) 배경음악 즉시 정지.
-     방문자가 끈 것은 아니므로 bgmWanted/bgmUserStopped 는 건드리지 않고,
-     버튼 UI만 꺼짐 상태로 맞춘다. 다시 돌아오면 터치(또는 버튼 클릭)로 자연스럽게 재생된다. */
-  function pauseBgm() {
-    if (bgm && !bgm.paused) bgm.pause();
-    setBgmUi(false);
-  }
-
-  function resumeBgmAfterReturn() {
-    if (document.hidden) return;
-    if (!bgmWanted || bgmUserStopped) return;
-    if (videoModalOpenNow()) return;
-    if (bgm && !bgm.paused) return;
-    tryBgmPlay();
-    if (bgm && bgm.paused) attachBgmUnlock();
-  }
-
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) pauseBgm();
-    else resumeBgmAfterReturn();
-  });
-  window.addEventListener('pagehide', function () { pauseBgm(); });
-  window.addEventListener('blur', function () { pauseBgm(); });
-  window.addEventListener('focus', function () { resumeBgmAfterReturn(); });
-  window.addEventListener('pageshow', function (e) { if (e.persisted) resumeBgmAfterReturn(); });
-
-  /* ---------- 7. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
+  /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
      - 모든 방문자는 접속 시 뒤에서 조용히 +1 (같은 세션·같은 날에는 한 번만).
      - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기)에만 DOM을 만들고,
        일반 방문자에게는 DOM 자체가 생기지 않아 화면·소스 어디에도 표시되지 않는다. */

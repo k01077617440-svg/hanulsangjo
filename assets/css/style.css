@@ -516,17 +516,6 @@ strong { font-weight: 700; }
   font-size: 13.5px; color: var(--forest); text-align: center;
 }
 .gallery-note .icon { font-size: 17px; }
-.gallery-toolbar { display: flex; align-items: center; justify-content: flex-end; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 18px; }
-.gallery-hint { margin: 0; font-size: 14px; color: var(--ink-soft); }
-.bgm-btn {
-  display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: 999px;
-  background: var(--ivory-2); border: 1px solid var(--bronze-soft); color: var(--forest);
-  font-size: 13.5px; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
-  transition: background-color .2s ease, border-color .2s ease, color .2s ease;
-}
-.bgm-btn:hover { border-color: var(--bronze-deep); }
-.bgm-btn.is-playing { background: var(--forest); border-color: var(--forest); color: #FBF8F1; }
-.bgm-ico { font-size: 14px; line-height: 1; }
 
 /* 대표 앨범 카드 */
 .album-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
@@ -795,9 +784,6 @@ strong { font-weight: 700; }
   .video-row-sub { font-size: 11.5px; }
   .video-play-badge { padding: 5px 9px; font-size: 11px; }
 
-  .gallery-toolbar { gap: 8px; margin-bottom: 14px; }
-  .gallery-hint { font-size: 12.5px; }
-  .bgm-btn { padding: 7px 12px; font-size: 12.5px; }
   .album-grid { gap: 10px; }
   .album-card { border-radius: 16px; }
   .album-body { gap: 4px; padding: 11px 12px 12px; }
