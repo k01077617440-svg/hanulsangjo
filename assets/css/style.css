@@ -179,7 +179,6 @@ strong { font-weight: 700; }
 /* ---------- 공통 섹션 ---------- */
 .section { padding: clamp(56px, 7.5vw, 104px) 0; position: relative; }
 .section-head { max-width: 780px; margin: 0 auto clamp(30px, 4.2vw, 54px); text-align: center; }
-.section-head--left { margin-left: 0; text-align: left; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 10px; margin: 0 0 12px;
   font-size: 12px; font-weight: 700; letter-spacing: .18em; color: var(--bronze-deep); text-transform: uppercase;
@@ -260,37 +259,6 @@ strong { font-weight: 700; }
 .hero-cta-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hero-cta-sub .btn { padding: 11px 12px; }
 
-
-/* ---------- 5. 왜 한울 ---------- */
-.why { background: var(--ivory); }
-.why-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: clamp(22px, 3.6vw, 46px); align-items: stretch; }
-.why-figure {
-  position: relative; margin: 0; min-height: 430px; border-radius: var(--radius); overflow: hidden;
-  border: 1px solid rgba(184, 146, 90, .3); box-shadow: var(--shadow-md); background: var(--linen);
-}
-.why-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.why-figure figcaption {
-  position: absolute; left: 14px; right: 14px; bottom: 14px; padding: 11px 14px; text-align: center;
-  background: rgba(250, 248, 244, .92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  border: 1px solid rgba(184, 146, 90, .35); border-radius: 14px;
-  font-family: var(--font-serif); font-weight: 600; font-size: 16.5px; color: var(--forest); letter-spacing: .05em;
-}
-.why-list { display: flex; flex-direction: column; gap: 13px; }
-.why-item {
-  flex: 1; display: flex; align-items: flex-start; gap: 16px; padding: 21px 24px;
-  background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 20px; box-shadow: var(--shadow-sm);
-  transition: border-color .2s ease, box-shadow .2s ease;
-}
-.why-item:hover { border-color: var(--bronze-soft); box-shadow: var(--shadow-md); }
-.why-num {
-  flex: none; font-family: var(--font-serif); font-weight: 700; font-size: 20px; line-height: 1;
-  color: var(--bronze-deep); background: var(--sage-50); border: 1px solid var(--line-soft);
-  border-radius: 14px; padding: 11px 12px; letter-spacing: .02em;
-}
-.why-item h3 { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.1rem, 1.55vw, 1.3rem); letter-spacing: -.005em; margin: 1px 0 4px; color: var(--ink); }
-.why-item p { margin: 0; color: var(--ink-soft); font-size: 14.5px; line-height: 1.65; }
-
-
 /* ---------- 4. 가격 ---------- */
 .price { background: linear-gradient(180deg, #F5F0E5 0%, #F0E9DA 100%); }
 .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
@@ -356,41 +324,6 @@ strong { font-weight: 700; }
 .price-note .icon { font-size: 19px; color: var(--forest); }
 .price-note strong { color: var(--forest); }
 .price-note a { color: var(--forest); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-
-/* ---------- 6. 임종 직후 대처 ---------- */
-.tips-section { background: var(--ivory); border-top: 1px solid var(--line-soft); }
-.tips .section-head { margin-bottom: clamp(22px, 3vw, 34px); }
-.tips-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: clamp(18px, 2.8vw, 36px); align-items: stretch; }
-.tips-figure { position: relative; margin: 0; min-height: 380px; border-radius: var(--radius); overflow: hidden; border: 1px solid rgba(184, 146, 90, .3); box-shadow: var(--shadow-md); background: var(--linen); }
-.tips-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.tips-list { display: flex; flex-direction: column; gap: 13px; }
-.tip { display: flex; align-items: flex-start; gap: 15px; padding: 19px 22px; background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 20px; box-shadow: var(--shadow-sm); }
-.tip-badge {
-  flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
-  font-family: var(--font-serif); font-weight: 700; font-size: 15.5px; line-height: 1;
-  background: var(--forest); color: #FBF8F1; border: 2px solid var(--bronze-soft);
-}
-.tip h3 { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.08rem, 1.5vw, 1.24rem); margin: 3px 0 7px; color: var(--ink); }
-.tip p { margin: 0; font-size: 14.5px; color: var(--ink-soft); line-height: 1.65; }
-.tip strong { color: var(--forest); }
-.tip-rows { display: flex; flex-direction: column; gap: 8px; margin: 3px 0 10px; }
-.tip-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 12px; background: var(--ivory); border: 1px solid var(--line-soft); border-radius: 13px; font-size: 14px; }
-.tip-pill { flex: none; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #FBF8F1; line-height: 1.6; }
-.tip-pill--blue { background: var(--slate); }
-.tip-pill--gold { background: var(--bronze-deep); }
-.tip-arrow { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; color: var(--ink); font-weight: 500; line-height: 1.5; }
-.tip-arrow b { color: var(--bronze-deep); font-weight: 700; }
-.tip-arrow em { font-style: normal; font-family: var(--font-serif); font-weight: 700; font-size: 15px; color: var(--forest); }
-.tip-foot { padding: 9px 14px; border-radius: 12px; background: var(--forest); color: #F7F2E7 !important; font-size: 13.5px !important; font-weight: 600; text-align: center; line-height: 1.5; }
-.tip-phone {
-  display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 18px; border-radius: 999px;
-  background: var(--forest); color: #FBF8F1; border: 1.5px solid rgba(184, 146, 90, .85);
-  box-shadow: 0 8px 20px rgba(47, 69, 56, .2);
-  font-family: var(--font-serif); font-weight: 700; font-size: 19px; line-height: 1.25;
-  transition: background-color .2s ease, transform .15s ease;
-}
-.tip-phone:hover { background: var(--forest-700); transform: translateY(-1px); }
-.tip-phone .icon { font-size: 17px; color: #E4C58E; }
 
 /* ---------- 2. 영상 ---------- */
 .videos { background: linear-gradient(180deg, #F4EFE4 0%, #EFE8D9 100%); }
@@ -570,24 +503,7 @@ strong { font-weight: 700; }
 .lightbox-prev { left: 2px; }
 .lightbox-next { right: 2px; }
 
-/* ---------- 7. 마지막 CTA ---------- */
-.cta { position: relative; overflow: hidden; padding: clamp(60px, 8.5vw, 112px) 0; background: url("../img/path-wide.jpg") center 55% / cover no-repeat; }
-.cta::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(250, 248, 244, .97) 0%, rgba(250, 248, 244, .9) 46%, rgba(250, 248, 244, .66) 100%); }
-.cta-inner { position: relative; z-index: 1; text-align: center; }
-.cta-title { font-family: var(--font-serif); font-weight: 700; font-size: clamp(1.85rem, 4vw, 2.95rem); line-height: 1.25; letter-spacing: -.01em; color: var(--ink); margin: 0 0 10px; }
-.cta-sub { margin: 0 0 22px; color: var(--ink-soft); font-size: clamp(.98rem, 1.3vw, 1.08rem); }
-.cta-phone {
-  display: inline-flex; align-items: center; gap: 12px; padding: 11px 34px; border-radius: 999px;
-  background: var(--forest); border: 1.5px solid var(--bronze);
-  box-shadow: 0 14px 34px rgba(47, 69, 56, .26);
-  font-family: var(--font-serif); font-weight: 700; font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.15;
-  letter-spacing: .01em; color: #FBF8F1; transition: transform .15s ease, background-color .2s ease;
-}
-.cta-phone .icon { font-size: .68em; color: #E4C58E; }
-.cta-phone:hover { background: var(--forest-700); transform: translateY(-2px); }
-.cta-buttons { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-
-/* ---------- 8. 수석 장례지도사 김경일 · 경력사항 ---------- */
+/* ---------- 5. 수석 장례지도사 김경일 · 경력사항 ---------- */
 .career { background: var(--ivory); border-top: 1px solid var(--line-soft); }
 .career .section-head { margin-bottom: clamp(24px, 3.2vw, 40px); }
 .career-card {
@@ -686,20 +602,10 @@ strong { font-weight: 700; }
 
   html { scroll-padding-top: calc(var(--header-h) + 10px); }
 
-  .why-grid { grid-template-columns: 1fr; }
-  .why-list { order: 1; }
-  .why-figure { order: 2; min-height: 0; aspect-ratio: 16 / 10; }
-  .why-item { padding: 18px 18px; }
-
   .price-grid { grid-template-columns: 1fr; gap: 14px; }
   .price-card { padding: 22px 20px 20px; }
   .price-card--featured { transform: none; }
   .price-desc { min-height: 0; margin-bottom: 12px; }
-
-  .tips-grid { grid-template-columns: 1fr; }
-  .tips-figure { min-height: 0; aspect-ratio: 16 / 10; }
-  .tips-figure img { object-position: 50% 55%; }
-  .tip { padding: 16px 16px; }
 
   .video-feature { padding: 20px 20px; gap: 16px; }
   .video-feature-play { width: 58px; height: 58px; }
@@ -717,9 +623,6 @@ strong { font-weight: 700; }
 
   .mobile-bar { display: flex; }
   body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
-
-  .cta-phone { font-size: clamp(1.75rem, 7.4vw, 2.6rem); padding: 10px 22px; width: 100%; max-width: 420px; justify-content: center; }
-  .cta-buttons .btn { flex: 1; min-width: 140px; }
   .price-note { border-radius: 18px; padding: 13px 16px; font-size: 13.5px; }
 }
 
@@ -738,15 +641,6 @@ strong { font-weight: 700; }
   .section-title { font-size: clamp(1.5rem, 6.6vw, 1.9rem); }
   .eyebrow { font-size: 11px; letter-spacing: .15em; }
   .eyebrow::before, .eyebrow::after { width: 16px; }
-
-  .tip { padding: 15px 14px; gap: 12px; }
-  .tip-badge { width: 34px; height: 34px; font-size: 14px; }
-  .tip h3 { font-size: 1.05rem; }
-  .tip p { font-size: 13.5px; }
-  .tip-row { padding: 8px 10px; font-size: 13px; gap: 7px; }
-  .tip-arrow em { font-size: 14px; }
-  .tip-foot { font-size: 12.5px !important; padding: 8px 10px; }
-  .tip-phone { font-size: 19px; }
 
   .video-feature { flex-wrap: wrap; padding: 18px 16px; gap: 14px; border-radius: 20px; }
   .video-feature-play { width: 50px; height: 50px; }
@@ -783,10 +677,6 @@ strong { font-weight: 700; }
   .spec-thumb { width: 44px; height: 44px; border-radius: 12px; }
   .spec-label { font-size: 11px; }
   .spec-val { font-size: 13px; }
-
-  .cta-phone { padding: 10px 14px; font-size: 1.75rem; gap: 8px; }
-  .cta-buttons { gap: 8px; }
-  .cta-buttons .btn { min-width: 0; font-size: 14px; }
 
   .footer-grid { grid-template-columns: 1fr; gap: 20px; }
   .footer-info span { min-width: 82px; }
