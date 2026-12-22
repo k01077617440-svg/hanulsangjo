@@ -823,14 +823,18 @@ strong { font-weight: 700; }
 
 /* ---------- 대표님 전용 방문자 배지 (JS가 대표님 기기에만 DOM을 만듦) ---------- */
 .owner-visit-bar {
-  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   padding: 6px 12px; min-height: 32px;
   background: var(--forest-700); color: #F1EADB;
   border-bottom: 1px solid rgba(184, 146, 90, .55);
   font-size: 12.5px; line-height: 1.4; letter-spacing: .01em; text-align: center;
   font-variant-numeric: tabular-nums;
 }
+.owner-visit-bar .ovb-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 6px; }
+.owner-visit-bar .ovb-src-line { font-size: 12px; color: rgba(241, 234, 219, .88); }
+.owner-visit-bar .ovb-src-ico { font-size: 12px; line-height: 1; color: rgba(241, 234, 219, .6); }
 .owner-visit-bar .ovb-ico { font-size: 13px; line-height: 1; }
 .owner-visit-bar .ovb-num { color: #E4C58E; font-weight: 700; font-size: 13.5px; }
+.owner-visit-bar .ovb-src-line .ovb-num { font-size: 13px; }
 .owner-visit-bar .ovb-sep { color: rgba(241, 234, 219, .5); }
 .owner-visit-bar.is-error { color: #E7C8C0; }

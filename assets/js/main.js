@@ -702,8 +702,14 @@
   /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
      - 일반 방문자: 누적 방문은 이 브라우저에서 영구히 딱 1번(hanul_visit_total),
        오늘 방문은 KST 날짜별로 하루 딱 1번(hanul_visit_daily)만 +1 (창을 닫았다 다시 열어도 중복 없음).
-     - 대표님 기기(?owner=hanul7440)는 +1에 절대 포함되지 않고 /get/으로 조회만 한다.
-     - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기)에만 DOM을 만들고,
+     - 유입 채널(2026-12-23 추가): URL의 ?src= / utm_source= 또는 document.referrer로 채널을 판별해
+       src-daangn(당근) · src-video(유튜브·틱톡 합산) · src-youtube · src-tiktok를
+       채널마다 이 브라우저에서 영구히 딱 1번만 +1 한다
+       (hanul_src_daangn / hanul_src_video / hanul_src_youtube / hanul_src_tiktok = '1').
+       같은 채널로 새로고침·재방문하거나 다른 날 다시 와도 중복 /hit/ 없음.
+     - 대표님 기기(?owner=hanul7440) · ?stats=1 통계 화면 · ?nocount=1 · 봇은 +1에 절대 포함되지 않고
+       /get/으로 조회만 한다.
+     - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기) 또는 ?stats=1 로 연 화면에만 DOM을 만들고,
        일반 방문자에게는 DOM 자체가 생기지 않아 화면·소스 어디에도 표시되지 않는다. */
   (function initVisitorCounter() {
     var OWNER_KEY = 'hanul_owner';
@@ -711,6 +717,9 @@
     var OWNER_CODE = 'hanul7440';
     var VISIT_KEY_DAILY = 'hanul_visit_daily';
     var VISIT_KEY_TOTAL = 'hanul_visit_total';
+    // 2026-12-23: 유입 채널 카운터 1회 영구 기록 키(브라우저당 채널별 딱 1회)
+    var SRC_KEY = { daangn: 'hanul_src_daangn', video: 'hanul_src_video', youtube: 'hanul_src_youtube', tiktok: 'hanul_src_tiktok' };
+    var SRC_COUNTER = { daangn: 'src-daangn', video: 'src-video', youtube: 'src-youtube', tiktok: 'src-tiktok' };
     var API = 'https://abacus.jasoncameron.dev';
     // 2026-12-22: 오늘·누적 카운터를 0부터 새로 시작하도록 새 네임스페이스로 전환
     var NS = 'hanulsangjo-kr-v2';
@@ -723,15 +732,24 @@
     function writeStore(kind, key, val) {
       try { window[kind].setItem(key, val); } catch (e) { /* 저장이 막힌 환경은 무시 */ }
     }
+    function removeStore(kind, key) {
+      try { window[kind].removeItem(key); } catch (e) { /* 무시 */ }
+    }
 
     // 1) 대표님 전용 활성화 링크(?owner=hanul7440) → 한 번 열면 이 브라우저에 계속 기억
-    //    ?nocount=1 이 붙은 주소는 방문자 수에 세지 않는다(점검·테스트용)
+    //    ?nocount=1(점검·테스트용) · ?stats=1(대표님 전용 통계 화면)은 방문자 수에 세지 않는다.
     var owner = false;
+    var stats = false;
     var noCount = false;
+    var srcParam = '';
+    var utmParam = '';
     if (location.search) {
       try {
         var params = new URLSearchParams(location.search);
         if (params.get('nocount') === '1') noCount = true;
+        if (params.get('stats') === '1') stats = true;
+        srcParam = (params.get('src') || '').trim().toLowerCase();
+        utmParam = (params.get('utm_source') || '').trim().toLowerCase();
         if (params.get(OWNER_PARAM) === OWNER_CODE) {
           writeStore('localStorage', OWNER_KEY, '1');
           owner = true;
@@ -742,12 +760,16 @@
         }
       } catch (e) { /* URLSearchParams·replaceState 불가 환경 무시 */
         if (!noCount && /(?:^|[?&])nocount=1(?:&|$)/.test(location.search)) noCount = true;
+        if (!stats && /(?:^|[?&])stats=1(?:&|$)/.test(location.search)) stats = true;
       }
     }
     if (!owner) owner = readStore('localStorage', OWNER_KEY) === '1';
 
-    // 2) 봇·자동화·카이 접속(isBot) 또는 ?nocount=1 → owner가 아니면 /hit/·/get/ 어떤 요청도 없이 즉시 종료
-    if (owner === false && (isBot || noCount)) return;
+    // 통계 화면(?stats=1) 또는 대표님 기기 → 읽기 전용(/get/만, /hit/ 절대 없음)
+    var viewStats = owner || stats;
+
+    // 2) 봇·자동화·카이 접속(isBot) 또는 ?nocount=1 → 통계 화면이 아니면 /hit/·/get/ 어떤 요청도 없이 즉시 종료
+    if (viewStats === false && (isBot || noCount)) return;
 
     // 3) 한국시간(KST, UTC+9) 기준 오늘 날짜 키 — 기기 시간대와 상관없이 항상 같은 날짜
     var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // YYYY-MM-DD
@@ -772,25 +794,70 @@
     }
 
     // 4) 일반 방문자: 뒤에서 조용히 +1만 하고 화면에는 아무것도 만들지 않는다
-    if (!owner) {
+    if (!viewStats) {
       var needTotal = !countedEver;
       var needDaily = !countedToday;
-      if (!needTotal && !needDaily) return; // 이미 누적·오늘 모두 셌으므로 아무 요청도 보내지 않는다
-      Promise.all([
-        needTotal ? api('/hit/' + NS + '/total') : Promise.resolve(null),
-        needDaily ? api('/hit/' + NS + '/daily-' + today) : Promise.resolve(null)
-      ]).then(function (vals) {
-        if (needTotal && vals[0] !== null) writeStore('localStorage', VISIT_KEY_TOTAL, '1');
-        if (needDaily && vals[1] !== null) writeStore('localStorage', VISIT_KEY_DAILY, today);
-      }).catch(function () { /* 집계 서버 오류는 방문자 화면에 영향 없음 */ });
+
+      // 유입 채널 판별: URL 파라미터(?src= · utm_source=) 우선, 없으면 document.referrer
+      //   1순위 당근(daangn) / 2순위 유튜브·틱톡(video 합산, 참고용 youtube·tiktok도 함께)
+      var ref = '';
+      try { ref = (document.referrer || '').toLowerCase(); } catch (e) { /* 무시 */ }
+      var byDaangn = srcParam === 'daangn' || srcParam === 'karrot' || utmParam === 'daangn' || utmParam === 'karrot';
+      var byYt = srcParam === 'youtube' || utmParam === 'youtube';
+      var byTt = srcParam === 'tiktok' || utmParam === 'tiktok';
+      var byVideo = srcParam === 'video' || utmParam === 'video';
+      if (!(byDaangn || byYt || byTt || byVideo)) {
+        // URL 파라미터가 없을 때만 referrer로 판별
+        if (/daangn|karrot/.test(ref)) byDaangn = true;
+        else if (/youtube\.com|youtu\.be/.test(ref)) byYt = true;
+        else if (/tiktok\.com/.test(ref)) byTt = true;
+      }
+      var isDaangn = byDaangn;
+      var isVideo = byYt || byTt || byVideo;
+
+      // 채널 잠금: 요청 전에 먼저 localStorage에 '1'을 적어 두고(동시 탭·연속 새로고침 중복 방지),
+      // 실패했을 때만 지워서 다음 방문에 다시 시도한다.
+      var srcPending = [];
+      function claimSrc(id) {
+        var k = SRC_KEY[id];
+        if (!k) return;
+        if (readStore('localStorage', k) === '1') return; // 이 브라우저는 이미 이 채널을 1회 셈 → 영구히 다시 안 보냄
+        writeStore('localStorage', k, '1');
+        srcPending.push(id);
+      }
+      if (isDaangn) claimSrc('daangn');
+      if (isVideo) claimSrc('video');
+      if (isVideo && byYt && !byTt) claimSrc('youtube');
+      if (isVideo && byTt && !byYt) claimSrc('tiktok');
+      if (isVideo && byYt && byTt) { claimSrc('youtube'); claimSrc('tiktok'); }
+
+      if (!needTotal && !needDaily && srcPending.length === 0) return; // 이미 다 셌으므로 아무 요청도 보내지 않는다
+
+      var jobs = [];
+      if (needTotal) jobs.push(api('/hit/' + NS + '/total').then(function (v) {
+        if (v !== null) writeStore('localStorage', VISIT_KEY_TOTAL, '1');
+      }));
+      if (needDaily) jobs.push(api('/hit/' + NS + '/daily-' + today).then(function (v) {
+        if (v !== null) writeStore('localStorage', VISIT_KEY_DAILY, today);
+      }));
+      srcPending.forEach(function (id) {
+        jobs.push(api('/hit/' + NS + '/' + SRC_COUNTER[id]).then(function (v) {
+          if (v === null) removeStore('localStorage', SRC_KEY[id]); // 비정상 응답 → 잠금 해제
+        }).catch(function () {
+          removeStore('localStorage', SRC_KEY[id]); // 네트워크·서버 오류 → 잠금 해제
+        }));
+      });
+      Promise.all(jobs).then(function () { /* 성공 */ }, function () { /* 집계 서버 오류는 방문자 화면에 영향 없음 */ });
       return;
     }
 
-    // 5) 대표님 기기: +1에 포함되지 않도록 항상 조회(/get/)만 한다 (키가 없으면 0명)
+    // 5) 대표님 기기·통계 화면: +1에 포함되지 않도록 항상 조회(/get/)만 한다 (키가 없으면 0명)
     var totalReq = api('/get/' + NS + '/total', true);
     var dailyReq = api('/get/' + NS + '/daily-' + today, true);
+    var srcDaangnReq = api('/get/' + NS + '/src-daangn', true);
+    var srcVideoReq = api('/get/' + NS + '/src-video', true);
 
-    // 6) 대표님에게만 보이는 화면 최상단 관리자 바
+    // 6) 대표님·통계 화면에만 보이는 화면 최상단 관리자 바 (오늘·누적 + 유입 2개: 당근 / 유튜브·틱톡)
     var bar = document.createElement('div');
     bar.id = 'ownerVisitBar';
     bar.className = 'owner-visit-bar';
@@ -798,19 +865,31 @@
     bar.setAttribute('aria-live', 'polite');
     bar.title = '대표님 기기 전용 방문자 통계 (일반 방문자에게는 보이지 않습니다)';
     bar.innerHTML =
-      '<span class="ovb-ico" aria-hidden="true">📊</span>' +
-      '<span>오늘 방문 <b class="ovb-num" id="ownerTodayCount">–</b>명</span>' +
-      '<span class="ovb-sep" aria-hidden="true">·</span>' +
-      '<span>누적 <b class="ovb-num" id="ownerTotalCount">–</b>명</span>';
+      '<div class="ovb-line ovb-main">' +
+        '<span class="ovb-ico" aria-hidden="true">📊</span>' +
+        '<span>오늘 방문 <b class="ovb-num" id="ownerTodayCount">–</b>명</span>' +
+        '<span class="ovb-sep" aria-hidden="true">·</span>' +
+        '<span>누적 <b class="ovb-num" id="ownerTotalCount">–</b>명</span>' +
+      '</div>' +
+      '<div class="ovb-line ovb-src-line">' +
+        '<span class="ovb-src-ico" aria-hidden="true">↳</span>' +
+        '<span>당근 <b class="ovb-num" id="ownerSrcDaangnCount">–</b>명</span>' +
+        '<span class="ovb-sep" aria-hidden="true">·</span>' +
+        '<span>유튜브·틱톡 <b class="ovb-num" id="ownerSrcVideoCount">–</b>명</span>' +
+      '</div>';
     if (document.body) document.body.insertBefore(bar, document.body.firstChild);
 
     var todayEl = bar.querySelector('#ownerTodayCount');
     var totalEl = bar.querySelector('#ownerTotalCount');
+    var srcDaangnEl = bar.querySelector('#ownerSrcDaangnCount');
+    var srcVideoEl = bar.querySelector('#ownerSrcVideoCount');
     function fmt(n) { return n === null ? '–' : Number(n).toLocaleString('ko-KR'); }
 
-    Promise.all([totalReq, dailyReq]).then(function (vals) {
+    Promise.all([totalReq, dailyReq, srcDaangnReq, srcVideoReq]).then(function (vals) {
       totalEl.textContent = fmt(vals[0]);
       todayEl.textContent = fmt(vals[1]);
+      srcDaangnEl.textContent = fmt(vals[2]);
+      srcVideoEl.textContent = fmt(vals[3]);
     }).catch(function () {
       bar.classList.add('is-error');
       bar.title = '방문자 통계를 불러오지 못했습니다';
