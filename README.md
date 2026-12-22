@@ -16,7 +16,7 @@ assets/
   js/main.js
   icons/favicon.svg
   img/              ← 최적화 이미지 (히어로·섹션·쇼츠 포스터·og-image·hanul-logo.png·favicon.png·apple-touch-icon.png)
-  video/            ← 추모·의전 영상(memorial-01.mp4)과 카드·모달용 포스터(memorial-01-poster.jpg)
+  video/            ← 추모·의전 영상(memorial-01~03.mp4)과 카드·모달용 포스터(memorial-01~03-poster.jpg)
 ```
 
 검수용 이미지 생성·스크린샷 도구는 배포 폴더 밖 `work/hanul-homepage-qa/` 에 있습니다.

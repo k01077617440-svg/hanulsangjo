@@ -566,6 +566,8 @@
     if (galleryVideoPlayer) {
       try { galleryVideoPlayer.pause(); } catch (e) { /* 재생 중이 아니면 무시 */ }
       galleryVideoPlayer.poster = v.poster || '';
+      if (v.width && v.height) galleryVideoPlayer.style.aspectRatio = v.width + ' / ' + v.height;
+      else galleryVideoPlayer.style.removeProperty('aspect-ratio');
       galleryVideoPlayer.src = v.src;
       galleryVideoPlayer.setAttribute('aria-label', v.title + ' 의전 영상');
       galleryVideoPlayer.load();
@@ -683,7 +685,7 @@
     var photosReq = fetch('photos.json', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .catch(function () { return null; });
-    var videosReq = fetch('gallery-videos.json?v=20261222a', { cache: 'no-store' })
+    var videosReq = fetch('gallery-videos.json?v=20261222b', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .catch(function () { return null; });
     Promise.all([photosReq, videosReq]).then(function (res) { initGallery(res[0], res[1]); });
