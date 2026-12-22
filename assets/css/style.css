@@ -28,7 +28,6 @@
   --radius: 24px;
   --radius-sm: 16px;
   --header-h: 76px;
-  --topbar-h: 38px;
   --font-sans: 'Noto Sans KR', 'Noto Sans CJK KR', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', '맑은 고딕', system-ui, sans-serif;
   --font-serif: 'Noto Serif KR', 'Noto Serif CJK KR', 'Nanum Myeongjo', 'Batang', '바탕', serif;
   --container: 1180px;
@@ -79,20 +78,6 @@ strong { font-weight: 700; }
 }
 .skip-link:focus { top: 10px; }
 
-.dot {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--bronze); position: relative; flex: none;
-}
-.dot::after {
-  content: ""; position: absolute; inset: -4px; border-radius: 50%;
-  border: 1.5px solid var(--bronze); opacity: .7;
-  animation: pulse 1.8s ease-out infinite;
-}
-@keyframes pulse {
-  0% { transform: scale(.6); opacity: .8; }
-  100% { transform: scale(1.7); opacity: 0; }
-}
-
 /* ---------- 버튼 ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -122,14 +107,6 @@ strong { font-weight: 700; }
 .btn-youtube { background: #FFFFFF; border: 1px solid var(--line); color: var(--ink); font-size: 14px; }
 .btn-youtube .icon { color: #D93025; font-size: 1.25em; }
 .btn-tiktok { background: var(--ink); color: #FFFFFF; font-size: 14px; }
-
-/* ---------- 최상단 안내 바 ---------- */
-.topbar { background: var(--forest); color: #F1EADB; font-size: 13px; }
-.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: var(--topbar-h); }
-.topbar-msg { display: flex; align-items: center; gap: 9px; margin: 0; letter-spacing: .01em; }
-.tb-short { display: none; }
-.topbar-tel { font-weight: 700; letter-spacing: .03em; color: #FBF8F1; border-bottom: 1px solid rgba(184, 146, 90, .7); padding-bottom: 1px; transition: color .2s ease; }
-.topbar-tel:hover { color: #E4C58E; }
 
 /* ---------- 헤더 ---------- */
 .site-header {
@@ -697,13 +674,8 @@ strong { font-weight: 700; }
 }
 
 @media (max-width: 960px) {
-  :root { --header-h: 66px; --topbar-h: 34px; }
+  :root { --header-h: 66px; }
   .container { width: min(100% - 32px, var(--container)); }
-  .topbar { font-size: 12px; }
-  .topbar-inner { gap: 8px; }
-  .tb-long { display: none; }
-  .tb-short { display: inline; }
-  .topbar-tel { font-size: 12.5px; }
 
   .btn-header { display: none; }
   .btn-header-mobile { display: inline-flex; }
