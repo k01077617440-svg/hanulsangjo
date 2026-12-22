@@ -286,11 +286,74 @@
     return galleryState.photos.filter(function (p) { return p.category === id; });
   }
 
-  /* 대표 앨범 카드 4개 렌더링 */
+  /* 대표 앨범 렌더링: 맨 위(1번째) 추모·의전 영상 카드 + 사진 앨범 카드 4개 */
   function renderAlbums() {
     if (!albumGrid) return;
     albumGrid.innerHTML = '';
     var frag = document.createDocumentFragment();
+
+    /* 1번째 카드: 추모·의전 영상 (gallery-videos.json 의 영상 모음) */
+    var videos = galleryState.videos || [];
+    if (videos.length) {
+      var firstVideo = videos[0];
+      var vli = document.createElement('li');
+      vli.className = 'album-item album-item--video';
+
+      var vbtn = document.createElement('button');
+      vbtn.type = 'button';
+      vbtn.className = 'album-card album-card--video';
+      vbtn.setAttribute('data-video-gallery', '0');
+      vbtn.setAttribute('aria-label', galleryState.videoLabel + ' ' + videos.length + '편 보기');
+
+      var vph = document.createElement('span');
+      vph.className = 'album-photo';
+      var vimg = document.createElement('img');
+      vimg.src = firstVideo.poster || 'assets/video/memorial-01-poster.jpg';
+      vimg.alt = '';
+      vimg.loading = 'lazy';
+      vimg.decoding = 'async';
+      vph.appendChild(vimg);
+      var vbadge = document.createElement('span');
+      vbadge.className = 'album-play-badge';
+      vbadge.setAttribute('aria-hidden', 'true');
+      vbadge.innerHTML = '<svg class="icon"><use href="#i-play"/></svg>';
+      vph.appendChild(vbadge);
+      if (firstVideo.duration) {
+        var vdur = document.createElement('span');
+        vdur.className = 'album-duration';
+        vdur.textContent = firstVideo.duration;
+        vph.appendChild(vdur);
+      }
+
+      var vbody = document.createElement('span');
+      vbody.className = 'album-body';
+      var vtitle = document.createElement('strong');
+      vtitle.className = 'album-title';
+      vtitle.textContent = galleryState.videoLabel;
+      var vsub = document.createElement('span');
+      vsub.className = 'album-sub';
+      vsub.textContent = galleryState.videoSub;
+      var vmeta = document.createElement('span');
+      vmeta.className = 'album-meta';
+      var vcount = document.createElement('span');
+      vcount.className = 'album-count';
+      vcount.textContent = videos.length + '편';
+      var vmore = document.createElement('span');
+      vmore.className = 'album-more';
+      vmore.textContent = '영상 보기 ›';
+      vmeta.appendChild(vcount);
+      vmeta.appendChild(vmore);
+      vbody.appendChild(vtitle);
+      vbody.appendChild(vsub);
+      vbody.appendChild(vmeta);
+
+      vbtn.appendChild(vph);
+      vbtn.appendChild(vbody);
+      vli.appendChild(vbtn);
+      frag.appendChild(vli);
+    }
+
+    /* 그 아래: 대표 사진 앨범 카드 4개 (빈소·입관·장지·발인·의전 차량) */
     galleryState.categories.forEach(function (c) {
       var list = photosOf(c.id);
       if (!list.length) return;
@@ -341,61 +404,6 @@
       li.appendChild(btn);
       frag.appendChild(li);
     });
-
-    /* 5번째 카드: 추모·의전 영상 (gallery-videos.json 의 영상 모음) */
-    var videos = galleryState.videos || [];
-    if (videos.length) {
-      var firstVideo = videos[0];
-      var vli = document.createElement('li');
-      vli.className = 'album-item album-item--video';
-
-      var vbtn = document.createElement('button');
-      vbtn.type = 'button';
-      vbtn.className = 'album-card album-card--video';
-      vbtn.setAttribute('data-video-gallery', '0');
-      vbtn.setAttribute('aria-label', galleryState.videoLabel + ' ' + videos.length + '편 보기');
-
-      var vph = document.createElement('span');
-      vph.className = 'album-photo';
-      var vimg = document.createElement('img');
-      vimg.src = firstVideo.poster || 'assets/video/memorial-01-poster.jpg';
-      vimg.alt = '';
-      vimg.loading = 'lazy';
-      vimg.decoding = 'async';
-      vph.appendChild(vimg);
-      var vbadge = document.createElement('span');
-      vbadge.className = 'album-play-badge';
-      vbadge.setAttribute('aria-hidden', 'true');
-      vbadge.innerHTML = '<svg class="icon"><use href="#i-play"/></svg>';
-      vph.appendChild(vbadge);
-
-      var vbody = document.createElement('span');
-      vbody.className = 'album-body';
-      var vtitle = document.createElement('strong');
-      vtitle.className = 'album-title';
-      vtitle.textContent = galleryState.videoLabel;
-      var vsub = document.createElement('span');
-      vsub.className = 'album-sub';
-      vsub.textContent = galleryState.videoSub;
-      var vmeta = document.createElement('span');
-      vmeta.className = 'album-meta';
-      var vcount = document.createElement('span');
-      vcount.className = 'album-count';
-      vcount.textContent = videos.length + '편';
-      var vmore = document.createElement('span');
-      vmore.className = 'album-more';
-      vmore.textContent = '영상 보기 ›';
-      vmeta.appendChild(vcount);
-      vmeta.appendChild(vmore);
-      vbody.appendChild(vtitle);
-      vbody.appendChild(vsub);
-      vbody.appendChild(vmeta);
-
-      vbtn.appendChild(vph);
-      vbtn.appendChild(vbody);
-      vli.appendChild(vbtn);
-      frag.appendChild(vli);
-    }
     albumGrid.appendChild(frag);
   }
 
