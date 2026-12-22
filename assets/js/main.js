@@ -700,16 +700,20 @@
   }
 
   /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
-     - 모든 방문자는 접속 시 뒤에서 조용히 +1 (같은 세션·같은 날에는 한 번만).
+     - 일반 방문자: 누적 방문은 이 브라우저에서 영구히 딱 1번(hanul_visit_total),
+       오늘 방문은 KST 날짜별로 하루 딱 1번(hanul_visit_daily)만 +1 (창을 닫았다 다시 열어도 중복 없음).
+     - 대표님 기기(?owner=hanul7440)는 +1에 절대 포함되지 않고 /get/으로 조회만 한다.
      - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기)에만 DOM을 만들고,
        일반 방문자에게는 DOM 자체가 생기지 않아 화면·소스 어디에도 표시되지 않는다. */
   (function initVisitorCounter() {
     var OWNER_KEY = 'hanul_owner';
     var OWNER_PARAM = 'owner';
     var OWNER_CODE = 'hanul7440';
-    var VISIT_KEY = 'hanul_visit_counted';
+    var VISIT_KEY_DAILY = 'hanul_visit_daily';
+    var VISIT_KEY_TOTAL = 'hanul_visit_total';
     var API = 'https://abacus.jasoncameron.dev';
-    var NS = 'hanulsangjo-kr';
+    // 2026-12-22: 오늘·누적 카운터를 0부터 새로 시작하도록 새 네임스페이스로 전환
+    var NS = 'hanulsangjo-kr-v2';
 
     function readStore(kind, key) {
       try { return window[kind].getItem(key); } catch (e) { return null; }
@@ -738,31 +742,45 @@
     // 2) 한국시간(KST, UTC+9) 기준 오늘 날짜 키 — 기기 시간대와 상관없이 항상 같은 날짜
     var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // YYYY-MM-DD
 
-    var counted = readStore('sessionStorage', VISIT_KEY) === today;
-    var inc = !counted;
+    // localStorage에 영구 저장 → 창을 닫았다 다시 들어와도 중복으로 세지 않는다
+    var countedToday = false;
+    var countedEver = false;
+    try {
+      countedToday = readStore('localStorage', VISIT_KEY_DAILY) === today;
+      countedEver = readStore('localStorage', VISIT_KEY_TOTAL) === '1';
+    } catch (e) { /* 저장소 접근 불가 환경은 미집계로 간주 */ }
 
-    function api(path) {
+    function api(path, missingAsZero) {
       return fetch(API + path, { cache: 'no-store' })
-        .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-        .then(function (data) { return data && typeof data.value === 'number' ? data.value : null; });
+        .then(function (res) {
+          // 키가 아직 없으면 Abacus는 404를 돌려준다 → 조회(/get/)는 0으로 본다
+          if (res.status === 404 && missingAsZero) return { value: 0 };
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) { return data && typeof data.value === 'number' ? data.value : (missingAsZero ? 0 : null); });
     }
 
     // 3) 일반 방문자: 뒤에서 조용히 +1만 하고 화면에는 아무것도 만들지 않는다
     if (!owner) {
-      if (!inc) return; // 같은 세션·같은 날에는 이미 셌으므로 아무 요청도 보내지 않는다
+      var needTotal = !countedEver;
+      var needDaily = !countedToday;
+      if (!needTotal && !needDaily) return; // 이미 누적·오늘 모두 셌으므로 아무 요청도 보내지 않는다
       Promise.all([
-        api('/hit/' + NS + '/total'),
-        api('/hit/' + NS + '/daily-' + today)
+        needTotal ? api('/hit/' + NS + '/total') : Promise.resolve(null),
+        needDaily ? api('/hit/' + NS + '/daily-' + today) : Promise.resolve(null)
       ]).then(function (vals) {
-        if (vals[0] !== null) writeStore('sessionStorage', VISIT_KEY, today);
+        if (needTotal && vals[0] !== null) writeStore('localStorage', VISIT_KEY_TOTAL, '1');
+        if (needDaily && vals[1] !== null) writeStore('localStorage', VISIT_KEY_DAILY, today);
       }).catch(function () { /* 집계 서버 오류는 방문자 화면에 영향 없음 */ });
       return;
     }
 
-    var totalReq = api((inc ? '/hit/' : '/get/') + NS + '/total');
-    var dailyReq = api((inc ? '/hit/' : '/get/') + NS + '/daily-' + today);
+    // 4) 대표님 기기: +1에 포함되지 않도록 항상 조회(/get/)만 한다 (키가 없으면 0명)
+    var totalReq = api('/get/' + NS + '/total', true);
+    var dailyReq = api('/get/' + NS + '/daily-' + today, true);
 
-    // 4) 대표님에게만 보이는 화면 최상단 관리자 바
+    // 5) 대표님에게만 보이는 화면 최상단 관리자 바
     var bar = document.createElement('div');
     bar.id = 'ownerVisitBar';
     bar.className = 'owner-visit-bar';
@@ -783,7 +801,6 @@
     Promise.all([totalReq, dailyReq]).then(function (vals) {
       totalEl.textContent = fmt(vals[0]);
       todayEl.textContent = fmt(vals[1]);
-      if (inc && vals[0] !== null) writeStore('sessionStorage', VISIT_KEY, today);
     }).catch(function () {
       bar.classList.add('is-error');
       bar.title = '방문자 통계를 불러오지 못했습니다';
