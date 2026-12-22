@@ -568,11 +568,32 @@ strong { font-weight: 700; }
 .career { background: var(--ivory); border-top: 1px solid var(--line-soft); }
 .career .section-head { margin-bottom: clamp(24px, 3.2vw, 40px); }
 .career-card {
-  max-width: 720px; margin: 0 auto; padding: clamp(6px, 1vw, 12px) clamp(18px, 3vw, 34px);
+  max-width: 940px; margin: 0 auto; padding: clamp(20px, 2.8vw, 36px) clamp(18px, 3vw, 40px);
   background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
+  display: grid; grid-template-columns: minmax(220px, 280px) 1fr; gap: clamp(24px, 4vw, 52px); align-items: center;
 }
-.career-list { display: flex; flex-direction: column; }
+.career-profile { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; min-width: 0; }
+.career-profile-frame {
+  display: block; width: 100%; padding: 6px; border-radius: 20px;
+  background: linear-gradient(160deg, #FFFFFF 0%, var(--ivory-2) 100%);
+  border: 1px solid var(--bronze-soft);
+  box-shadow: 0 14px 36px rgba(47, 69, 56, .12), 0 2px 6px rgba(47, 69, 56, .06);
+}
+.career-profile-frame img {
+  width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: center top;
+  border-radius: 15px; background: var(--ivory-2);
+}
+.career-profile-caption { margin: 0; text-align: center; line-height: 1.4; }
+.career-profile-caption strong {
+  display: block; font-family: var(--font-serif); font-weight: 700;
+  font-size: clamp(1.02rem, 1.4vw, 1.16rem); color: var(--forest); letter-spacing: -.01em;
+}
+.career-profile-caption span {
+  display: block; margin-top: 3px; font-size: 12.5px; font-weight: 600;
+  color: var(--bronze-deep); letter-spacing: .03em;
+}
+.career-list { display: flex; flex-direction: column; min-width: 0; }
 .career-item {
   display: flex; align-items: center; gap: 14px;
   padding: 15px 4px; border-bottom: 1px solid var(--line-soft);
@@ -670,6 +691,10 @@ strong { font-weight: 700; }
 
   html { scroll-padding-top: calc(var(--header-h) + 10px); }
 
+  .career-card { grid-template-columns: 1fr; gap: 22px; padding: 24px 18px 10px; }
+  .career-profile { width: min(220px, 62vw); justify-self: center; }
+  .career-list { width: 100%; }
+
   .price-grid { grid-template-columns: 1fr; gap: 14px; }
   .price-card { padding: 22px 20px 20px; }
   .price-card--featured { transform: none; }
@@ -756,6 +781,12 @@ strong { font-weight: 700; }
   .lightbox-caption { font-size: 12px; }
   .lightbox-nav { width: 36px; height: 36px; font-size: 24px; }
   .lightbox-close { width: 34px; height: 34px; }
+
+  .career-card { padding: 20px 14px 6px; gap: 18px; }
+  .career-profile { gap: 11px; }
+  .career-profile-frame { padding: 5px; border-radius: 18px; }
+  .career-profile-frame img { border-radius: 14px; }
+  .career-item { padding: 13px 2px; gap: 12px; }
 
   .spec-row { gap: 10px; padding: 7px 0; }
   .spec-thumb { width: 44px; height: 44px; border-radius: 12px; }
