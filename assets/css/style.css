@@ -675,12 +675,10 @@ strong { font-weight: 700; }
 }
 .mb-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; height: 52px; border-radius: 14px; font-weight: 700; font-size: 14.5px; white-space: nowrap; }
 .mb-btn .icon { font-size: 18px; }
-.mb-call { flex: 1.65; background: var(--forest); color: #FBF8F1; border: 1.5px solid var(--bronze); font-size: 15.5px; }
+.mb-call { flex: 1; background: var(--forest); color: #FBF8F1; border: 1.5px solid var(--bronze); font-size: 15.5px; }
 .mb-call .icon { color: #E4C58E; }
 .mb-call:active { background: var(--forest-700); }
-.mb-kakao { background: #FEE500; color: #3C1E1E; border: 1px solid #E9D200; }
-.mb-daangn { background: #FFFFFF; color: var(--ink); border: 1px solid var(--line); }
-.mb-daangn .icon { color: #FF6F0F; }
+.mb-kakao { flex: 1; background: #FEE500; color: #3C1E1E; border: 1px solid #E9D200; }
 
 /* ==========================================================================
    반응형
