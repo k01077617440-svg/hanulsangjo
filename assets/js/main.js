@@ -1,7 +1,7 @@
 /* ==========================================================================
    한울 후불 상조 — 공식 홈페이지 스크립트
    1) 헤더 스크롤 그림자   2) 모바일 메뉴   3) 모달 히스토리(뒤로 가기)
-   4) 쇼츠 재생 모달   5) 진행 사진 갤러리 (photos.json)   6) 방문자 수 집계
+   4) 쇼츠 재생 모달   5) 진행 사진 갤러리 (photos.json · gallery-videos.json)   6) 방문자 수 집계
    ========================================================================== */
 (function () {
   'use strict';
@@ -108,9 +108,10 @@
     if (modal && !modal.hidden && state !== 'video') { closeVideo({ fromPopstate: true }); changed = true; }
     if (lightbox && !lightbox.hidden && state !== 'gallery') { closeLightbox({ fromPopstate: true }); changed = true; }
     if (videoListModal && !videoListModal.hidden && state !== 'videoList') { closeVideoList({ fromPopstate: true }); changed = true; }
+    if (galleryVideoModal && !galleryVideoModal.hidden && state !== 'galleryVideo') { closeGalleryVideo({ fromPopstate: true }); changed = true; }
     // 유튜브 iframe 등이 끼워 넣은 같은 상태의 히스토리 엔트리에 걸려 화면 변화가 없으면,
     // 뒤로 가기를 누른 사람의 의도대로 상태가 바뀌는 엔트리까지 한 칸 더 물러난다.
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden);
     if (!changed && anyOpen && state && popBackTries < 8) {
       popBackTries++;
       history.back();
@@ -121,7 +122,7 @@
 
   /* ---------- 4-0. 모달 본문 스크롤 잠금 (여러 모달이 겹쳐 열릴 때 한쪽만 닫혀도 유지) ---------- */
   function syncBodyScrollLock() {
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden);
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -242,7 +243,7 @@
     else if (videoListModal && !videoListModal.hidden) requestCloseVideoList();
   });
 
-  /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 앨범 뷰어) ---------- */
+  /* ---------- 5. 진행 사진 갤러리 (대표 앨범 카드 4개 + 추모·의전 영상 카드 + 앨범 뷰어) ---------- */
   var albumGrid = document.getElementById('albumGrid');
   var lightbox = document.getElementById('lightbox');
   var lightboxImg = document.getElementById('lightboxImg');
@@ -257,7 +258,19 @@
     { id: 'jangji', label: '장지 사진', caption: '봉안당·수목장·자연장 안치 의전', short: '장지', cover: 'assets/img/gallery/jangji-15.jpg' },
     { id: 'vehicle', label: '발인·의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량', cover: 'assets/img/gallery/vehicle-01.jpg' }
   ];
-  var galleryState = { categories: [], photos: [], albumId: null, albumPhotos: [] };
+  var FALLBACK_VIDEOS = [
+    {
+      id: 'memorial-01',
+      title: '정성으로 모신 마지막 길 · 실제 의전 추모 기록',
+      src: 'assets/video/memorial-01.mp4',
+      poster: 'assets/video/memorial-01-poster.jpg',
+      duration: '1분 42초'
+    }
+  ];
+  var galleryState = {
+    categories: [], photos: [], albumId: null, albumPhotos: [],
+    videos: FALLBACK_VIDEOS.slice(), videoLabel: '추모·의전 영상', videoSub: '실제 의전 진행 기록'
+  };
   var lastAlbumTrigger = null;
   var lbIndex = 0;
   var lbThumbs = [];
@@ -328,6 +341,61 @@
       li.appendChild(btn);
       frag.appendChild(li);
     });
+
+    /* 5번째 카드: 추모·의전 영상 (gallery-videos.json 의 영상 모음) */
+    var videos = galleryState.videos || [];
+    if (videos.length) {
+      var firstVideo = videos[0];
+      var vli = document.createElement('li');
+      vli.className = 'album-item album-item--video';
+
+      var vbtn = document.createElement('button');
+      vbtn.type = 'button';
+      vbtn.className = 'album-card album-card--video';
+      vbtn.setAttribute('data-video-gallery', '0');
+      vbtn.setAttribute('aria-label', galleryState.videoLabel + ' ' + videos.length + '편 보기');
+
+      var vph = document.createElement('span');
+      vph.className = 'album-photo';
+      var vimg = document.createElement('img');
+      vimg.src = firstVideo.poster || 'assets/video/memorial-01-poster.jpg';
+      vimg.alt = '';
+      vimg.loading = 'lazy';
+      vimg.decoding = 'async';
+      vph.appendChild(vimg);
+      var vbadge = document.createElement('span');
+      vbadge.className = 'album-play-badge';
+      vbadge.setAttribute('aria-hidden', 'true');
+      vbadge.innerHTML = '<svg class="icon"><use href="#i-play"/></svg>';
+      vph.appendChild(vbadge);
+
+      var vbody = document.createElement('span');
+      vbody.className = 'album-body';
+      var vtitle = document.createElement('strong');
+      vtitle.className = 'album-title';
+      vtitle.textContent = galleryState.videoLabel;
+      var vsub = document.createElement('span');
+      vsub.className = 'album-sub';
+      vsub.textContent = galleryState.videoSub;
+      var vmeta = document.createElement('span');
+      vmeta.className = 'album-meta';
+      var vcount = document.createElement('span');
+      vcount.className = 'album-count';
+      vcount.textContent = videos.length + '편';
+      var vmore = document.createElement('span');
+      vmore.className = 'album-more';
+      vmore.textContent = '영상 보기 ›';
+      vmeta.appendChild(vcount);
+      vmeta.appendChild(vmore);
+      vbody.appendChild(vtitle);
+      vbody.appendChild(vsub);
+      vbody.appendChild(vmeta);
+
+      vbtn.appendChild(vph);
+      vbtn.appendChild(vbody);
+      vli.appendChild(vbtn);
+      frag.appendChild(vli);
+    }
     albumGrid.appendChild(frag);
   }
 
@@ -446,7 +514,18 @@
     }, { passive: true });
   }
 
-  function initGallery(data) {
+  function applyGalleryVideos(videoData) {
+    if (!videoData || typeof videoData !== 'object') return;
+    if (typeof videoData.label === 'string' && videoData.label) galleryState.videoLabel = videoData.label;
+    if (typeof videoData.sub === 'string' && videoData.sub) galleryState.videoSub = videoData.sub;
+    if (Array.isArray(videoData.videos)) {
+      var list = videoData.videos.filter(function (v) { return v && v.src && v.title; });
+      if (list.length) galleryState.videos = list;
+    }
+  }
+
+  function initGallery(data, videoData) {
+    applyGalleryVideos(videoData);
     var categories = (data && Array.isArray(data.categories) && data.categories.length) ? data.categories : FALLBACK_CATEGORIES;
     var photos = (data && Array.isArray(data.photos)) ? data.photos.filter(function (p) { return p && p.image; }) : [];
     galleryState.categories = categories;
@@ -455,11 +534,159 @@
     renderAlbums();
   }
 
+  /* ---------- 5-B. 추모·의전 영상 모달 (사용자가 재생 버튼을 눌러야 재생 · 닫으면 즉시 정지) ---------- */
+  var galleryVideoModal = document.getElementById('galleryVideoModal');
+  var galleryVideoPlayer = document.getElementById('galleryVideoPlayer');
+  var galleryVideoCaption = document.getElementById('galleryVideoCaption');
+  var galleryVideoCounter = document.getElementById('galleryVideoCounter');
+  var galleryVideoStrip = document.getElementById('galleryVideoStrip');
+  var galleryVideoTitleEl = document.getElementById('galleryVideoModalTitle');
+  var galleryVideoViewer = galleryVideoModal ? galleryVideoModal.querySelector('.gallery-video-viewer') : null;
+  var lastVideoTrigger = null;
+  var gvIndex = 0;
+  var gvThumbs = [];
+
+  function galleryVideos() {
+    return (galleryState.videos && galleryState.videos.length) ? galleryState.videos : FALLBACK_VIDEOS;
+  }
+
+  function renderGalleryVideo() {
+    var videos = galleryVideos();
+    var v = videos[gvIndex];
+    if (!v) return;
+
+    if (galleryVideoPlayer) {
+      try { galleryVideoPlayer.pause(); } catch (e) { /* 재생 중이 아니면 무시 */ }
+      galleryVideoPlayer.poster = v.poster || '';
+      galleryVideoPlayer.src = v.src;
+      galleryVideoPlayer.setAttribute('aria-label', v.title + ' 의전 영상');
+      galleryVideoPlayer.load();
+    }
+    if (galleryVideoTitleEl) galleryVideoTitleEl.textContent = galleryState.videoLabel || '추모·의전 영상';
+    if (galleryVideoCaption) galleryVideoCaption.textContent = v.title + (v.duration ? ' · ' + v.duration : '');
+    if (galleryVideoCounter) {
+      galleryVideoCounter.textContent = videos.length > 1 ? ((gvIndex + 1) + ' / ' + videos.length) : (videos.length + '편');
+    }
+    if (galleryVideoViewer) galleryVideoViewer.classList.toggle('is-single', videos.length <= 1);
+
+    var multi = videos.length > 1;
+    if (galleryVideoStrip) {
+      galleryVideoStrip.hidden = !multi;
+      galleryVideoStrip.innerHTML = '';
+      gvThumbs = [];
+      if (multi) {
+        videos.forEach(function (item, idx) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'album-strip-thumb';
+          b.setAttribute('aria-label', item.title + ' 보기');
+          var timg = document.createElement('img');
+          timg.src = item.poster || '';
+          timg.alt = '';
+          timg.loading = 'lazy';
+          timg.decoding = 'async';
+          b.appendChild(timg);
+          b.addEventListener('click', function () { setGalleryVideoIndex(idx); });
+          gvThumbs.push(b);
+          galleryVideoStrip.appendChild(b);
+        });
+      }
+    }
+    if (galleryVideoModal) {
+      var prevBtn = galleryVideoModal.querySelector('[data-gv-prev]');
+      var nextBtn = galleryVideoModal.querySelector('[data-gv-next]');
+      if (prevBtn) prevBtn.hidden = !multi;
+      if (nextBtn) nextBtn.hidden = !multi;
+    }
+    gvThumbs.forEach(function (t, i) {
+      var active = i === gvIndex;
+      t.classList.toggle('is-active', active);
+      if (active) t.setAttribute('aria-current', 'true');
+      else t.removeAttribute('aria-current');
+    });
+  }
+
+  function setGalleryVideoIndex(i) {
+    var videos = galleryVideos();
+    if (!videos.length) return;
+    gvIndex = (i + videos.length) % videos.length;
+    renderGalleryVideo();
+  }
+
+  function stepGalleryVideo(delta) {
+    setGalleryVideoIndex(gvIndex + delta);
+  }
+
+  function openGalleryVideo(index, trigger) {
+    if (!galleryVideoModal) return;
+    var videos = galleryVideos();
+    if (!videos.length) return;
+    lastVideoTrigger = trigger || document.activeElement;
+    gvIndex = (index >= 0 && index < videos.length) ? index : 0;
+    renderGalleryVideo();
+    galleryVideoModal.hidden = false;
+    syncBodyScrollLock();
+    pushModalHistory('galleryVideo');
+    var closeBtn = galleryVideoModal.querySelector('.modal-close');
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function pauseGalleryVideo() {
+    if (galleryVideoPlayer) {
+      try { galleryVideoPlayer.pause(); } catch (e) { /* 이미 멈춘 경우 무시 */ }
+    }
+  }
+
+  function closeGalleryVideo(opts) {
+    if (!galleryVideoModal || galleryVideoModal.hidden) return;
+    var fromPopstate = !!(opts && opts.fromPopstate);
+    pauseGalleryVideo();
+    galleryVideoModal.hidden = true;
+    syncBodyScrollLock();
+    if (lastVideoTrigger && typeof lastVideoTrigger.focus === 'function') lastVideoTrigger.focus();
+    lastVideoTrigger = null;
+    if (!fromPopstate) releaseModalHistory('galleryVideo');
+  }
+
+  // X·바깥 클릭·Esc: 재생을 즉시 멈추고, 히스토리 상태가 있으면 뒤로 가기와 같은 경로로 닫는다
+  function requestCloseGalleryVideo() {
+    if (!galleryVideoModal || galleryVideoModal.hidden) return;
+    pauseGalleryVideo();
+    if (history.state && history.state[MODAL_HISTORY_KEY] === 'galleryVideo') history.back();
+    else closeGalleryVideo();
+  }
+
+  if (galleryVideoModal) {
+    galleryVideoModal.addEventListener('click', function (e) {
+      if (e.target.closest('[data-gv-close]')) requestCloseGalleryVideo();
+      else if (e.target.closest('[data-gv-prev]')) stepGalleryVideo(-1);
+      else if (e.target.closest('[data-gv-next]')) stepGalleryVideo(1);
+    });
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!galleryVideoModal || galleryVideoModal.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); requestCloseGalleryVideo(); return; }
+    if (e.target === galleryVideoPlayer) return; // 영상 플레이어를 조작하는 중에는 화살표 키를 가로채지 않는다
+    if (e.key === 'ArrowLeft') stepGalleryVideo(-1);
+    else if (e.key === 'ArrowRight') stepGalleryVideo(1);
+  });
+
   if (albumGrid) {
-    fetch('photos.json', { cache: 'no-store' })
+    var photosReq = fetch('photos.json', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
-      .then(initGallery)
-      .catch(function () { /* 실제 사진 목록을 못 불러오면 기본 앨범 카드를 그대로 둡니다 */ });
+      .catch(function () { return null; });
+    var videosReq = fetch('gallery-videos.json?v=20261222a', { cache: 'no-store' })
+      .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
+      .catch(function () { return null; });
+    Promise.all([photosReq, videosReq]).then(function (res) { initGallery(res[0], res[1]); });
+
+    // 추모·의전 영상 카드 클릭 (동적 렌더 카드·기본 마크업 모두 대응)
+    albumGrid.addEventListener('click', function (e) {
+      var vbtn = e.target.closest ? e.target.closest('[data-video-gallery]') : null;
+      if (!vbtn) return;
+      var idx = parseInt(vbtn.getAttribute('data-video-gallery'), 10) || 0;
+      openGalleryVideo(idx, vbtn);
+    });
   }
 
   /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------

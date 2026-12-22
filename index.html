@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261221o">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261222b">
 
   <!-- ===== 구조화 데이터 (JSON-LD) : FuneralHome(LocalBusiness) ===== -->
   <script type="application/ld+json">
@@ -281,7 +281,7 @@
         </header>
 
         <ul class="album-grid" id="albumGrid" aria-live="polite">
-          <!-- photos.json 을 불러와 렌더링합니다. (스크립트가 실행되지 않으면 아래 기본 앨범 카드가 보입니다) -->
+          <!-- photos.json · gallery-videos.json 을 불러와 렌더링합니다. (스크립트가 실행되지 않으면 아래 기본 카드가 보입니다) -->
           <li class="album-item">
             <button class="album-card" type="button" data-album="binso" aria-label="빈소 사진 11장 보기">
               <span class="album-photo"><img src="assets/img/gallery/binso-05.jpg" alt="" loading="lazy" decoding="async"></span>
@@ -304,6 +304,19 @@
             <button class="album-card" type="button" data-album="vehicle" aria-label="발인·의전 차량 16장 보기">
               <span class="album-photo"><img src="assets/img/gallery/vehicle-01.jpg" alt="" loading="lazy" decoding="async"></span>
               <span class="album-body"><strong class="album-title">발인·의전 차량</strong><span class="album-meta"><span class="album-count">16장</span><span class="album-more">사진 보기 ›</span></span></span>
+            </button>
+          </li>
+          <li class="album-item album-item--video">
+            <button class="album-card album-card--video" type="button" data-video-gallery="0" aria-label="추모·의전 영상 1편 보기">
+              <span class="album-photo">
+                <img src="assets/video/memorial-01-poster.jpg" alt="" loading="lazy" decoding="async">
+                <span class="album-play-badge" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
+              </span>
+              <span class="album-body">
+                <strong class="album-title">추모·의전 영상</strong>
+                <span class="album-sub">실제 의전 진행 기록</span>
+                <span class="album-meta"><span class="album-count">1편</span><span class="album-more">영상 보기 ›</span></span>
+              </span>
             </button>
           </li>
         </ul>
@@ -349,6 +362,27 @@
           <button class="lightbox-nav lightbox-next" type="button" data-lb-next aria-label="다음 사진">›</button>
         </div>
         <p class="lightbox-caption" id="lightboxCaption"></p>
+      </div>
+    </div>
+
+    <!-- 추모·의전 영상 모달 (갤러리 영상 카드 클릭 시 열림 · 사용자가 재생 버튼을 눌러야 재생) -->
+    <div class="lightbox gallery-video-modal" id="galleryVideoModal" hidden role="dialog" aria-modal="true" aria-labelledby="galleryVideoModalTitle">
+      <div class="lightbox-backdrop" data-gv-close></div>
+      <div class="lightbox-dialog album-viewer gallery-video-viewer is-single" role="document">
+        <div class="album-viewer-head">
+          <strong class="album-viewer-title" id="galleryVideoModalTitle">추모·의전 영상</strong>
+          <span class="lightbox-counter" id="galleryVideoCounter">1편</span>
+          <button class="modal-close lightbox-close" type="button" data-gv-close aria-label="영상 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="album-strip gallery-video-strip" id="galleryVideoStrip" aria-label="의전 영상 목록" hidden></div>
+        <div class="gallery-video-stage">
+          <button class="lightbox-nav lightbox-prev" type="button" data-gv-prev aria-label="이전 영상" hidden>‹</button>
+          <figure class="gallery-video-figure">
+            <video id="galleryVideoPlayer" controls playsinline preload="metadata" poster="assets/video/memorial-01-poster.jpg" aria-label="정성으로 모신 마지막 길 · 실제 의전 추모 기록 의전 영상"></video>
+          </figure>
+          <button class="lightbox-nav lightbox-next" type="button" data-gv-next aria-label="다음 영상" hidden>›</button>
+        </div>
+        <p class="lightbox-caption gallery-video-caption" id="galleryVideoCaption">정성으로 모신 마지막 길 · 실제 의전 추모 기록</p>
       </div>
     </div>
 
@@ -731,6 +765,6 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261222a" defer></script>
+  <script src="assets/js/main.js?v=20261222b" defer></script>
 </body>
 </html>

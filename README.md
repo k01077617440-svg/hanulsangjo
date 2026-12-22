@@ -6,15 +6,17 @@
 ## 올릴 파일 (배포 대상)
 
 ```
-index.html      ← 홈페이지 본문 + SEO 메타 + JSON-LD 구조화 데이터
-photos.json     ← 고객 장례 진행 사진(갤러리) 데이터
-robots.txt      ← 네이버/구글 검색 로봇 안내
-sitemap.xml     ← 사이트맵 (이미지 포함)
+index.html          ← 홈페이지 본문 + SEO 메타 + JSON-LD 구조화 데이터
+photos.json         ← 고객 장례 진행 사진(갤러리) 데이터
+gallery-videos.json ← 진행사례 '추모·의전 영상' 데이터
+robots.txt          ← 네이버/구글 검색 로봇 안내
+sitemap.xml         ← 사이트맵 (이미지 포함)
 assets/
   css/style.css
   js/main.js
   icons/favicon.svg
-  img/          ← 최적화 이미지 (히어로·섹션·쇼츠 포스터·og-image·hanul-logo.png·favicon.png·apple-touch-icon.png)
+  img/              ← 최적화 이미지 (히어로·섹션·쇼츠 포스터·og-image·hanul-logo.png·favicon.png·apple-touch-icon.png)
+  video/            ← 추모·의전 영상(memorial-01.mp4)과 카드·모달용 포스터(memorial-01-poster.jpg)
 ```
 
 검수용 이미지 생성·스크린샷 도구는 배포 폴더 밖 `work/hanul-homepage-qa/` 에 있습니다.
@@ -47,6 +49,18 @@ assets/
 
 사진 수(`11장`, `17장` 등)는 `photos` 배열의 `category` 개수를 세어 자동으로 표시됩니다.
 유족 동의를 받은 경건한 사진만 올려 주세요(얼굴·영정·열린 관 등은 제외하고, 영정 얼굴·성함·차량 번호판은 모자이크 처리).
+
+## 추모·의전 영상 (진행사례 갤러리 5번째 카드)
+
+진행사례 갤러리에는 사진 앨범 4개 옆에 `추모·의전 영상` 카드가 하나 더 있고, `gallery-videos.json` 으로 관리합니다.
+카드를 누르면 영상 모달이 열리고, 사용자가 재생 버튼을 눌러야 재생됩니다(자동 재생 없음). 닫기(X·바깥 클릭·Esc) 시 즉시 정지합니다.
+
+1. 영상(mp4, faststart, 세로 3:4 권장, 100MB 이하)을 `assets/video/` 폴더에 넣습니다.
+2. `ffmpeg -ss 4.2 -i assets/video/파일.mp4 -frames:v 1 -vf "crop=720:900:0:30" -q:v 3 assets/video/파일-poster.jpg` 처럼 대표 프레임을 4:5 포스터로 뽑습니다.
+3. `gallery-videos.json` 의 `videos` 배열에 `id` · `title` · `src` · `poster` · `duration` 을 추가합니다.
+
+카드의 편수(`1편`)는 `videos` 배열 길이로 자동 표시되고, 2편 이상이면 모달 안에 영상 목록(썸네일 스트립·좌우 이동)이 자동으로 생깁니다.
+모자이크 처리된 최종본만 올려 주세요.
 
 ## 쇼츠 영상
 
