@@ -1,6 +1,6 @@
 {
   "_comment": "한울 후불 상조 홈페이지 #gallery 사진 데이터입니다. 첫 화면에는 categories 의 각 항목이 대표 앨범 카드 하나로 보이며, cover 가 카드 대표 이미지입니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② photos 배열에 {category, image, alt} 항목을 추가하세요. categories 의 id 를 category 값으로 사용합니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요. 영정 얼굴·성함·번호판 등 개인정보는 반드시 모자이크(블러) 처리합니다.",
-  "updatedAt": "2026-12-21",
+  "updatedAt": "2026-12-22",
   "categories": [
     {
       "id": "binso",
@@ -177,6 +177,31 @@
       "alt": "입관 사진 17 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
     },
     {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-18.jpg",
+      "alt": "입관 사진 18 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-19.jpg",
+      "alt": "입관 사진 19 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-20.jpg",
+      "alt": "입관 사진 20 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-21.jpg",
+      "alt": "입관 사진 21 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-22.jpg",
+      "alt": "입관 사진 22 — 입관 예식과 생화 꽃관·수의 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
       "category": "jangji",
       "image": "assets/img/gallery/jangji-01.jpg",
       "alt": "장지 사진 1 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
@@ -270,6 +295,21 @@
       "category": "jangji",
       "image": "assets/img/gallery/jangji-19.jpg",
       "alt": "장지 사진 19 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-20.jpg",
+      "alt": "장지 사진 20 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-21.jpg",
+      "alt": "장지 사진 21 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-22.jpg",
+      "alt": "장지 사진 22 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
     },
     {
       "category": "vehicle",
