@@ -714,6 +714,8 @@
     var API = 'https://abacus.jasoncameron.dev';
     // 2026-12-22: 오늘·누적 카운터를 0부터 새로 시작하도록 새 네임스페이스로 전환
     var NS = 'hanulsangjo-kr-v2';
+    // 2026-12-22: 봇·자동화(Playwright 등)·카이 점검 브라우저는 방문자 수에 절대 포함하지 않는다
+    var isBot = !!navigator.webdriver || /HeadlessChrome|Playwright|Puppeteer|Googlebot|Bingbot|NaverBot|Yeti/i.test(navigator.userAgent || '');
 
     function readStore(kind, key) {
       try { return window[kind].getItem(key); } catch (e) { return null; }
@@ -723,10 +725,13 @@
     }
 
     // 1) 대표님 전용 활성화 링크(?owner=hanul7440) → 한 번 열면 이 브라우저에 계속 기억
+    //    ?nocount=1 이 붙은 주소는 방문자 수에 세지 않는다(점검·테스트용)
     var owner = false;
+    var noCount = false;
     if (location.search) {
       try {
         var params = new URLSearchParams(location.search);
+        if (params.get('nocount') === '1') noCount = true;
         if (params.get(OWNER_PARAM) === OWNER_CODE) {
           writeStore('localStorage', OWNER_KEY, '1');
           owner = true;
@@ -735,11 +740,16 @@
           var qs = params.toString();
           history.replaceState(history.state, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
         }
-      } catch (e) { /* URLSearchParams·replaceState 불가 환경 무시 */ }
+      } catch (e) { /* URLSearchParams·replaceState 불가 환경 무시 */
+        if (!noCount && /(?:^|[?&])nocount=1(?:&|$)/.test(location.search)) noCount = true;
+      }
     }
     if (!owner) owner = readStore('localStorage', OWNER_KEY) === '1';
 
-    // 2) 한국시간(KST, UTC+9) 기준 오늘 날짜 키 — 기기 시간대와 상관없이 항상 같은 날짜
+    // 2) 봇·자동화·카이 접속(isBot) 또는 ?nocount=1 → owner가 아니면 /hit/·/get/ 어떤 요청도 없이 즉시 종료
+    if (owner === false && (isBot || noCount)) return;
+
+    // 3) 한국시간(KST, UTC+9) 기준 오늘 날짜 키 — 기기 시간대와 상관없이 항상 같은 날짜
     var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); // YYYY-MM-DD
 
     // localStorage에 영구 저장 → 창을 닫았다 다시 들어와도 중복으로 세지 않는다
@@ -761,7 +771,7 @@
         .then(function (data) { return data && typeof data.value === 'number' ? data.value : (missingAsZero ? 0 : null); });
     }
 
-    // 3) 일반 방문자: 뒤에서 조용히 +1만 하고 화면에는 아무것도 만들지 않는다
+    // 4) 일반 방문자: 뒤에서 조용히 +1만 하고 화면에는 아무것도 만들지 않는다
     if (!owner) {
       var needTotal = !countedEver;
       var needDaily = !countedToday;
@@ -776,11 +786,11 @@
       return;
     }
 
-    // 4) 대표님 기기: +1에 포함되지 않도록 항상 조회(/get/)만 한다 (키가 없으면 0명)
+    // 5) 대표님 기기: +1에 포함되지 않도록 항상 조회(/get/)만 한다 (키가 없으면 0명)
     var totalReq = api('/get/' + NS + '/total', true);
     var dailyReq = api('/get/' + NS + '/daily-' + today, true);
 
-    // 5) 대표님에게만 보이는 화면 최상단 관리자 바
+    // 6) 대표님에게만 보이는 화면 최상단 관리자 바
     var bar = document.createElement('div');
     bar.id = 'ownerVisitBar';
     bar.className = 'owner-visit-bar';
