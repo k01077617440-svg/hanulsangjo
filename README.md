@@ -21,6 +21,18 @@ assets/
 
 검수용 이미지 생성·스크린샷 도구는 배포 폴더 밖 `work/hanul-homepage-qa/` 에 있습니다.
 
+## 정렬 원칙 — 올리는 것은 항상 최신이 맨 앞 (필수)
+
+이 홈페이지에 올리는 모든 것(사진 · 추모·의전 영상 · 쇼츠 · 글이나 목록)은 **최신 항목이 맨 앞(첫 번째)** 에 오도록 한다.
+새 항목은 항상 해당 목록의 **배열 맨 앞에 추가**하고, 기존 항목은 뒤로 밀어 둔다.
+
+- `photos.json` — 카테고리(`binso` · `ipgwan` · `jangji` · `vehicle`) 안에서 번호가 큰 사진이 맨 앞 (`binso-12` → `binso-01`).
+  `categories[].cover` 도 최신 사진(없으면 그 카테고리의 첫 사진)으로 둔다.
+- `gallery-videos.json` — `videos` 배열 맨 앞이 최신 영상이며 대표 카드 포스터·재생 대상이 된다 (`memorial-03` → `memorial-02` → `memorial-01`).
+- 쇼츠(`index.html` `#videoList`) — 최신 편이 맨 앞 (`8편` → `1편`).
+- `assets/js/main.js` 가 파일 이름·id 끝의 번호(`-12`, `8편`)를 보고 **큰 번호가 앞에 오도록 자동 정렬**하므로, 번호가 붙은 항목은 배열 순서를 어떻게 넣어도 최신순으로 보인다.
+  번호가 없는 항목(날짜나 이름만 있는 경우)은 번호 붙은 항목과 섞이면 자동 정렬을 건너뛰고 **배열에 적힌 순서(맨 앞이 최신)** 를 그대로 보여 준다.
+
 ## 도메인 연결 시 바꿀 곳
 
 현재 도메인은 `https://hanulsangjo.com/` 로 가정해 두었습니다. 실제 도메인이 정해지면 아래 파일에서
@@ -35,9 +47,9 @@ assets/
 갤러리 첫 화면에는 `photos.json` 의 `categories` 에 있는 **대표 앨범 카드 4개**(빈소 사진 · 입관 사진 · 장지 사진 · 발인·의전 차량)가 보이고,
 앨범 카드를 누르면 그 카테고리의 사진만 앨범 뷰어(썸네일 스트립 · 좌우 화살표/스와이프 · 카운터)로 열립니다.
 
-1. 사진을 `assets/img/gallery/` 폴더에 넣습니다. (가로 1200px 내외, JPEG 권장, 500KB 이하)
-2. `photos.json` 의 `photos` 배열에 `category` · `image` · `alt` 를 추가합니다.
-3. 카드 대표 사진을 바꾸려면 `categories` 의 해당 항목 `cover` 경로를 바꿉니다.
+1. 사진을 `assets/img/gallery/` 폴더에 넣습니다. (가로 1200px 내외, JPEG 권장, 500KB 이하 · 파일 이름은 `카테고리-번호.jpg` 로 번호를 하나 올려서)
+2. `photos.json` 의 `photos` 배열에서 해당 `category` 묶음의 **맨 앞**에 `category` · `image` · `alt` 를 추가합니다. (최신 사진이 앨범 첫 장)
+3. 카드 대표 사진을 바꾸려면 `categories` 의 해당 항목 `cover` 경로를 최신 사진으로 바꿉니다.
 
 ```json
 {
@@ -57,7 +69,7 @@ assets/
 
 1. 영상(mp4, faststart, 세로 3:4 권장, 100MB 이하)을 `assets/video/` 폴더에 넣습니다.
 2. `ffmpeg -ss 4.2 -i assets/video/파일.mp4 -frames:v 1 -vf "crop=720:900:0:30" -q:v 3 assets/video/파일-poster.jpg` 처럼 대표 프레임을 4:5 포스터로 뽑습니다.
-3. `gallery-videos.json` 의 `videos` 배열에 `id` · `title` · `src` · `poster` · `duration` 을 추가합니다.
+3. `gallery-videos.json` 의 `videos` 배열 **맨 앞**에 `id` · `title` · `src` · `poster` · `duration` 을 추가합니다. (최신 영상이 대표 카드와 목록 첫 번째)
 
 카드의 편수(`1편`)는 `videos` 배열 길이로 자동 표시되고, 2편 이상이면 모달 안에 영상 목록(썸네일 스트립·좌우 이동)이 자동으로 생깁니다.
 모자이크 처리된 최종본만 올려 주세요.
@@ -66,4 +78,5 @@ assets/
 
 `index.html` 의 `#videos` 섹션에 유튜브 쇼츠 1~8편이 들어 있습니다. 카드를 누르면 재생 모달이 열리고,
 새 영상을 추가할 때는 카드 한 개를 복사해 `href` · `data-video-id` · `data-video-title` · 이미지 경로만
-바꿔 주면 됩니다.
+바꿔 주면 됩니다. 목록(`#videoList`)은 **맨 앞에 추가**하고, 편수(`data-video-title` 의 `N편`)를 하나 올립니다 —
+`main.js` 가 편수가 큰 것부터(최신 편이 맨 앞) 자동으로 정렬합니다.

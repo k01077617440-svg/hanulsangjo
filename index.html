@@ -288,41 +288,41 @@
           <!-- photos.json · gallery-videos.json 을 불러와 렌더링합니다. (스크립트가 실행되지 않으면 아래 기본 카드가 보입니다) -->
           <!-- 맨 위(1번째): 추모·의전 영상 대표 카드 -->
           <li class="album-item album-item--video">
-            <button class="album-card album-card--video" type="button" data-video-gallery="0" aria-label="추모·의전 영상 1편 보기">
+            <button class="album-card album-card--video" type="button" data-video-gallery="0" aria-label="추모·의전 영상 3편 보기">
               <span class="album-photo">
-                <img src="assets/video/memorial-01-poster.jpg" alt="" loading="lazy" decoding="async">
+                <img src="assets/video/memorial-03-poster.jpg" alt="" loading="lazy" decoding="async">
                 <span class="album-play-badge" aria-hidden="true"><svg class="icon"><use href="#i-play"/></svg></span>
-                <span class="album-duration">1분 42초</span>
+                <span class="album-duration">3분 31초</span>
               </span>
               <span class="album-body">
                 <strong class="album-title">추모·의전 영상</strong>
                 <span class="album-sub">실제 의전 진행 기록</span>
-                <span class="album-meta"><span class="album-count">1편</span><span class="album-more">영상 보기 ›</span></span>
+                <span class="album-meta"><span class="album-count">3편</span><span class="album-more">영상 보기 ›</span></span>
               </span>
             </button>
           </li>
           <!-- 그 아래: 빈소·입관·장지·발인·의전 차량 사진 앨범 4개 -->
           <li class="album-item">
-            <button class="album-card" type="button" data-album="binso" aria-label="빈소 사진 11장 보기">
-              <span class="album-photo"><img src="assets/img/gallery/binso-05.jpg" alt="" loading="lazy" decoding="async"></span>
-              <span class="album-body"><strong class="album-title">빈소 사진</strong><span class="album-meta"><span class="album-count">11장</span><span class="album-more">사진 보기 ›</span></span></span>
+            <button class="album-card" type="button" data-album="binso" aria-label="빈소 사진 12장 보기">
+              <span class="album-photo"><img src="assets/img/gallery/binso-12.jpg" alt="" loading="lazy" decoding="async"></span>
+              <span class="album-body"><strong class="album-title">빈소 사진</strong><span class="album-meta"><span class="album-count">12장</span><span class="album-more">사진 보기 ›</span></span></span>
             </button>
           </li>
           <li class="album-item">
-            <button class="album-card" type="button" data-album="ipgwan" aria-label="입관 사진 22장 보기">
-              <span class="album-photo"><img src="assets/img/gallery/ipgwan-15.jpg" alt="" loading="lazy" decoding="async"></span>
-              <span class="album-body"><strong class="album-title">입관 사진</strong><span class="album-meta"><span class="album-count">22장</span><span class="album-more">사진 보기 ›</span></span></span>
+            <button class="album-card" type="button" data-album="ipgwan" aria-label="입관 사진 29장 보기">
+              <span class="album-photo"><img src="assets/img/gallery/ipgwan-29.jpg" alt="" loading="lazy" decoding="async"></span>
+              <span class="album-body"><strong class="album-title">입관 사진</strong><span class="album-meta"><span class="album-count">29장</span><span class="album-more">사진 보기 ›</span></span></span>
             </button>
           </li>
           <li class="album-item">
             <button class="album-card" type="button" data-album="jangji" aria-label="장지 사진 22장 보기">
-              <span class="album-photo"><img src="assets/img/gallery/jangji-15.jpg" alt="" loading="lazy" decoding="async"></span>
+              <span class="album-photo"><img src="assets/img/gallery/jangji-22.jpg" alt="" loading="lazy" decoding="async"></span>
               <span class="album-body"><strong class="album-title">장지 사진</strong><span class="album-meta"><span class="album-count">22장</span><span class="album-more">사진 보기 ›</span></span></span>
             </button>
           </li>
           <li class="album-item">
             <button class="album-card" type="button" data-album="vehicle" aria-label="발인·의전 차량 16장 보기">
-              <span class="album-photo"><img src="assets/img/gallery/vehicle-01.jpg" alt="" loading="lazy" decoding="async"></span>
+              <span class="album-photo"><img src="assets/img/gallery/vehicle-16.jpg" alt="" loading="lazy" decoding="async"></span>
               <span class="album-body"><strong class="album-title">발인·의전 차량</strong><span class="album-meta"><span class="album-count">16장</span><span class="album-more">사진 보기 ›</span></span></span>
             </button>
           </li>
@@ -385,7 +385,7 @@
         <div class="gallery-video-stage">
           <button class="lightbox-nav lightbox-prev" type="button" data-gv-prev aria-label="이전 영상" hidden>‹</button>
           <figure class="gallery-video-figure">
-            <video id="galleryVideoPlayer" controls playsinline preload="metadata" poster="assets/video/memorial-01-poster.jpg" aria-label="정성으로 모신 마지막 길 · 실제 의전 추모 기록 의전 영상"></video>
+            <video id="galleryVideoPlayer" controls playsinline preload="metadata" poster="assets/video/memorial-03-poster.jpg" aria-label="아버님을 떠나보내며 · 실제 의전 추모 기록 의전 영상"></video>
           </figure>
           <button class="lightbox-nav lightbox-next" type="button" data-gv-next aria-label="다음 영상" hidden>›</button>
         </div>
@@ -734,66 +734,11 @@
       </div>
       <ol class="video-list" id="videoList">
         <li>
-          <a class="video-row" href="https://youtube.com/shorts/9gH6uv8aBn0" target="_blank" rel="noopener" data-video-id="9gH6uv8aBn0" data-video-title="1편 · 한울 후불 상조란?">
-            <span class="video-ep">1편</span>
+          <a class="video-row video-row--latest" href="https://youtube.com/shorts/DJlRns663i0" target="_blank" rel="noopener" data-video-id="DJlRns663i0" data-video-title="8편 · 상조 가격, 싸다고 다 좋은 걸까요? (추가 요금 없는 후불제)">
+            <span class="video-ep">8편</span>
             <span class="video-row-txt">
-              <strong class="video-row-title">한울 후불 상조란?</strong>
-              <span class="video-row-sub">매달 내는 상조, 아직도 내시나요?</span>
-            </span>
-            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
-          </a>
-        </li>
-
-        <li>
-          <a class="video-row" href="https://youtube.com/shorts/QHPTp55DEeQ" target="_blank" rel="noopener" data-video-id="QHPTp55DEeQ" data-video-title="2편 · 선불제 vs 후불제">
-            <span class="video-ep">2편</span>
-            <span class="video-row-txt">
-              <strong class="video-row-title">선불제 vs 후불제</strong>
-              <span class="video-row-sub">무엇이 다를까요?</span>
-            </span>
-            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
-          </a>
-        </li>
-
-        <li>
-          <a class="video-row" href="https://youtube.com/shorts/0SEx8Ds2ULA" target="_blank" rel="noopener" data-video-id="0SEx8Ds2ULA" data-video-title="3편 · 무빈소 2일장의 장점">
-            <span class="video-ep">3편</span>
-            <span class="video-row-txt">
-              <strong class="video-row-title">무빈소 2일장의 장점</strong>
-              <span class="video-row-sub">비용 부담은 낮추고, 간편하게</span>
-            </span>
-            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
-          </a>
-        </li>
-
-        <li>
-          <a class="video-row" href="https://youtube.com/shorts/xlGs-dslh0U" target="_blank" rel="noopener" data-video-id="xlGs-dslh0U" data-video-title="4편 · 원스톱 장례">
-            <span class="video-ep">4편</span>
-            <span class="video-row-txt">
-              <strong class="video-row-title">원스톱 장례</strong>
-              <span class="video-row-sub">장례식장·화장장·장지·서류까지</span>
-            </span>
-            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
-          </a>
-        </li>
-
-        <li>
-          <a class="video-row" href="https://youtube.com/shorts/Qe8YDWEGDDA" target="_blank" rel="noopener" data-video-id="Qe8YDWEGDDA" data-video-title="5편 · 합리적인 이유">
-            <span class="video-ep">5편</span>
-            <span class="video-row-txt">
-              <strong class="video-row-title">합리적인 이유</strong>
-              <span class="video-row-sub">거품 없이, 비용은 낮추고 품질은 그대로</span>
-            </span>
-            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
-          </a>
-        </li>
-
-        <li>
-          <a class="video-row" href="https://youtube.com/shorts/U9QHOkzAF7I" target="_blank" rel="noopener" data-video-id="U9QHOkzAF7I" data-video-title="6편 · 임종 직후 대처법">
-            <span class="video-ep">6편</span>
-            <span class="video-row-txt">
-              <strong class="video-row-title">임종 직후 대처법</strong>
-              <span class="video-row-sub">임종 장소별 순서가 다릅니다</span>
+              <strong class="video-row-title"><span class="video-new">NEW</span> 상조 가격, 싸다고 다 좋은 걸까요?</strong>
+              <span class="video-row-sub">추가 요금 없는 100% 후불제</span>
             </span>
             <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
           </a>
@@ -811,11 +756,66 @@
         </li>
 
         <li>
-          <a class="video-row video-row--latest" href="https://youtube.com/shorts/DJlRns663i0" target="_blank" rel="noopener" data-video-id="DJlRns663i0" data-video-title="8편 · 상조 가격, 싸다고 다 좋은 걸까요? (추가 요금 없는 후불제)">
-            <span class="video-ep">8편</span>
+          <a class="video-row" href="https://youtube.com/shorts/U9QHOkzAF7I" target="_blank" rel="noopener" data-video-id="U9QHOkzAF7I" data-video-title="6편 · 임종 직후 대처법">
+            <span class="video-ep">6편</span>
             <span class="video-row-txt">
-              <strong class="video-row-title"><span class="video-new">NEW</span> 상조 가격, 싸다고 다 좋은 걸까요?</strong>
-              <span class="video-row-sub">추가 요금 없는 100% 후불제</span>
+              <strong class="video-row-title">임종 직후 대처법</strong>
+              <span class="video-row-sub">임종 장소별 순서가 다릅니다</span>
+            </span>
+            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="video-row" href="https://youtube.com/shorts/Qe8YDWEGDDA" target="_blank" rel="noopener" data-video-id="Qe8YDWEGDDA" data-video-title="5편 · 합리적인 이유">
+            <span class="video-ep">5편</span>
+            <span class="video-row-txt">
+              <strong class="video-row-title">합리적인 이유</strong>
+              <span class="video-row-sub">거품 없이, 비용은 낮추고 품질은 그대로</span>
+            </span>
+            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="video-row" href="https://youtube.com/shorts/xlGs-dslh0U" target="_blank" rel="noopener" data-video-id="xlGs-dslh0U" data-video-title="4편 · 원스톱 장례">
+            <span class="video-ep">4편</span>
+            <span class="video-row-txt">
+              <strong class="video-row-title">원스톱 장례</strong>
+              <span class="video-row-sub">장례식장·화장장·장지·서류까지</span>
+            </span>
+            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="video-row" href="https://youtube.com/shorts/0SEx8Ds2ULA" target="_blank" rel="noopener" data-video-id="0SEx8Ds2ULA" data-video-title="3편 · 무빈소 2일장의 장점">
+            <span class="video-ep">3편</span>
+            <span class="video-row-txt">
+              <strong class="video-row-title">무빈소 2일장의 장점</strong>
+              <span class="video-row-sub">비용 부담은 낮추고, 간편하게</span>
+            </span>
+            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="video-row" href="https://youtube.com/shorts/QHPTp55DEeQ" target="_blank" rel="noopener" data-video-id="QHPTp55DEeQ" data-video-title="2편 · 선불제 vs 후불제">
+            <span class="video-ep">2편</span>
+            <span class="video-row-txt">
+              <strong class="video-row-title">선불제 vs 후불제</strong>
+              <span class="video-row-sub">무엇이 다를까요?</span>
+            </span>
+            <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
+          </a>
+        </li>
+
+        <li>
+          <a class="video-row" href="https://youtube.com/shorts/9gH6uv8aBn0" target="_blank" rel="noopener" data-video-id="9gH6uv8aBn0" data-video-title="1편 · 한울 후불 상조란?">
+            <span class="video-ep">1편</span>
+            <span class="video-row-txt">
+              <strong class="video-row-title">한울 후불 상조란?</strong>
+              <span class="video-row-sub">매달 내는 상조, 아직도 내시나요?</span>
             </span>
             <span class="video-play-badge"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>영상 보기</span></span>
           </a>
@@ -842,6 +842,6 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261223a" defer></script>
+  <script src="assets/js/main.js?v=20261223b" defer></script>
 </body>
 </html>

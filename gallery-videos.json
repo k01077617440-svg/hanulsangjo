@@ -1,18 +1,18 @@
 {
-  "_comment": "한울 후불 상조 홈페이지 #gallery '추모·의전 영상' 데이터입니다. 진행사례 갤러리 첫 화면의 5번째 카드(추모·의전 영상)와 영상 모달을 이 파일로 관리합니다. 영상을 추가하려면 ① mp4 파일(faststart, 세로 3:4·4:3·1:1 가능)을 assets/video/ 폴더에 넣고 ② ffmpeg로 대표 프레임을 뽑아 4:5 포스터(jpg)로 같은 폴더에 넣은 뒤 ③ videos 배열에 {id, title, src, poster, duration} 항목을 추가하세요. 카드의 편수는 videos 배열 길이로 자동 표시되고, 2편 이상이면 모달 안에 목록 전환이 생깁니다. 영정 얼굴·성함·차량 번호판 등 개인정보는 반드시 모자이크 처리된 최종본만 올려 주세요.",
-  "updatedAt": "2026-12-22",
+  "_comment": "한울 후불 상조 홈페이지 #gallery '추모·의전 영상' 데이터입니다. 진행사례 갤러리 첫 화면의 5번째 카드(추모·의전 영상)와 영상 모달을 이 파일로 관리합니다. videos 배열은 최신 업로드 순으로 정렬해 두었고, 맨 앞 videos[0] 이 대표 카드의 포스터·재생 대상이 됩니다. 영상을 추가하려면 ① mp4 파일(faststart, 세로 3:4·4:3·1:1 가능)을 assets/video/ 폴더에 넣고 ② ffmpeg로 대표 프레임을 뽑아 4:5 포스터(jpg)로 같은 폴더에 넣은 뒤 ③ videos 배열 맨 앞에 {id, title, src, poster, duration} 항목을 추가하세요. 카드의 편수는 videos 배열 길이로 자동 표시되고, 2편 이상이면 모달 안에 목록 전환이 생깁니다. 영정 얼굴·성함·차량 번호판 등 개인정보는 반드시 모자이크 처리된 최종본만 올려 주세요.",
+  "updatedAt": "2026-12-23",
   "label": "추모·의전 영상",
   "sub": "실제 의전 진행 기록",
   "videos": [
     {
-      "id": "memorial-01",
-      "title": "정성으로 모신 마지막 길 · 실제 의전 추모 기록",
-      "src": "assets/video/memorial-01.mp4",
-      "poster": "assets/video/memorial-01-poster.jpg",
-      "duration": "1분 42초",
+      "id": "memorial-03",
+      "title": "아버님을 떠나보내며 · 실제 의전 추모 기록",
+      "src": "assets/video/memorial-03.mp4",
+      "poster": "assets/video/memorial-03-poster.jpg",
+      "duration": "3분 31초",
       "width": 720,
-      "height": 960,
-      "bytes": 10390977
+      "height": 720,
+      "bytes": 25102199
     },
     {
       "id": "memorial-02",
@@ -25,14 +25,14 @@
       "bytes": 29284632
     },
     {
-      "id": "memorial-03",
-      "title": "아버님을 떠나보내며 · 실제 의전 추모 기록",
-      "src": "assets/video/memorial-03.mp4",
-      "poster": "assets/video/memorial-03-poster.jpg",
-      "duration": "3분 31초",
+      "id": "memorial-01",
+      "title": "정성으로 모신 마지막 길 · 실제 의전 추모 기록",
+      "src": "assets/video/memorial-01.mp4",
+      "poster": "assets/video/memorial-01-poster.jpg",
+      "duration": "1분 42초",
       "width": 720,
-      "height": 720,
-      "bytes": 25102199
+      "height": 960,
+      "bytes": 10390977
     }
   ]
 }

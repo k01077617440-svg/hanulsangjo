@@ -126,10 +126,43 @@
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
+  /* ---------- 정렬 원칙: 올리는 것은 항상 최신이 맨 앞(내림차순) ----------
+     사진(binso-12.jpg)·영상(memorial-03)·쇼츠(8편)처럼 끝에 번호가 붙은 항목은
+     번호가 큰 것(=나중에 올린 것)이 먼저 보이도록 자동 정렬한다.
+     번호가 없는 항목이 섞여 있으면 데이터(JSON)에 적힌 순서를 그대로 쓴다(맨 앞이 최신). */
+  function trailingNumber(text) {
+    var m = /(?:^|[^0-9])(\d+)(?:\.[a-z0-9]+)?$/i.exec(String(text || ''));
+    return m ? parseInt(m[1], 10) : null;
+  }
+  // keyOf(item) 끝의 번호로 내림차순 정렬. 번호가 하나라도 없으면 원래 순서 유지(안전).
+  function newestFirst(list, keyOf) {
+    var arr = Array.isArray(list) ? list : [];
+    var keys = arr.map(function (item) { return trailingNumber(keyOf(item)); });
+    if (keys.some(function (k) { return k === null; })) return arr.slice();
+    return arr.map(function (item, i) { return { item: item, n: keys[i], i: i }; })
+      .sort(function (a, b) { return (b.n - a.n) || (a.i - b.i); })
+      .map(function (x) { return x.item; });
+  }
+
   /* ---------- 4-1. 쇼츠 목록 모달 (대표 박스 클릭 시 열림) ---------- */
   var videoListModal = document.getElementById('videoListModal');
   var videoFeatureBtn = document.getElementById('videoFeatureBtn');
   var lastListTrigger = null;
+
+  /* 쇼츠 목록은 최신 편(큰 편수)이 맨 앞에 오도록 정렬한다 (예: 8편 → 1편) */
+  (function sortShortsNewestFirst() {
+    var listEl = document.getElementById('videoList');
+    if (!listEl) return;
+    var rows = Array.prototype.slice.call(listEl.querySelectorAll('.video-row[data-video-id]'));
+    var eps = rows.map(function (r) {
+      var m = /(\d+)\s*편/.exec(r.getAttribute('data-video-title') || (r.textContent || ''));
+      return m ? parseInt(m[1], 10) : null;
+    });
+    if (rows.length < 2 || eps.some(function (n) { return n === null; })) return;
+    rows.map(function (r, i) { return { li: r.closest('li') || r, n: eps[i], i: i }; })
+      .sort(function (a, b) { return (b.n - a.n) || (a.i - b.i); })
+      .forEach(function (x) { listEl.appendChild(x.li); });
+  })();
 
   function openVideoList(trigger) {
     if (!videoListModal) return;
@@ -253,18 +286,18 @@
   var lightboxStrip = document.getElementById('lightboxStrip');
 
   var FALLBACK_CATEGORIES = [
-    { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-05.jpg' },
-    { id: 'ipgwan', label: '입관 사진', caption: '입관 예식과 생화 꽃관·수의', short: '입관', cover: 'assets/img/gallery/ipgwan-15.jpg' },
-    { id: 'jangji', label: '장지 사진', caption: '봉안당·수목장·자연장 안치 의전', short: '장지', cover: 'assets/img/gallery/jangji-15.jpg' },
-    { id: 'vehicle', label: '발인·의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량', cover: 'assets/img/gallery/vehicle-01.jpg' }
+    { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-12.jpg' },
+    { id: 'ipgwan', label: '입관 사진', caption: '입관 예식과 생화 꽃관·수의', short: '입관', cover: 'assets/img/gallery/ipgwan-29.jpg' },
+    { id: 'jangji', label: '장지 사진', caption: '봉안당·수목장·자연장 안치 의전', short: '장지', cover: 'assets/img/gallery/jangji-22.jpg' },
+    { id: 'vehicle', label: '발인·의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량', cover: 'assets/img/gallery/vehicle-16.jpg' }
   ];
   var FALLBACK_VIDEOS = [
     {
-      id: 'memorial-01',
-      title: '정성으로 모신 마지막 길 · 실제 의전 추모 기록',
-      src: 'assets/video/memorial-01.mp4',
-      poster: 'assets/video/memorial-01-poster.jpg',
-      duration: '1분 42초'
+      id: 'memorial-03',
+      title: '아버님을 떠나보내며 · 실제 의전 추모 기록',
+      src: 'assets/video/memorial-03.mp4',
+      poster: 'assets/video/memorial-03-poster.jpg',
+      duration: '3분 31초'
     }
   ];
   var galleryState = {
@@ -282,8 +315,12 @@
     return { id: id, label: '', caption: '' };
   }
 
+  // 앨범 안 사진은 최신 번호(binso-12 → binso-01)가 맨 앞에 온다 (JSON 순서와 무관하게 자동 정렬)
   function photosOf(id) {
-    return galleryState.photos.filter(function (p) { return p.category === id; });
+    return newestFirst(
+      galleryState.photos.filter(function (p) { return p.category === id; }),
+      function (p) { return p.image; }
+    );
   }
 
   /* 대표 앨범 렌더링: 맨 위(1번째) 추모·의전 영상 카드 + 사진 앨범 카드 4개 */
@@ -528,7 +565,8 @@
     if (typeof videoData.sub === 'string' && videoData.sub) galleryState.videoSub = videoData.sub;
     if (Array.isArray(videoData.videos)) {
       var list = videoData.videos.filter(function (v) { return v && v.src && v.title; });
-      if (list.length) galleryState.videos = list;
+      // 최신 영상(memorial-03 → memorial-01)이 맨 앞 = 대표 카드(memorial-01 이전 표기 포함)에 최신 포스터가 보인다
+      if (list.length) galleryState.videos = newestFirst(list, function (v) { return v.id || v.src; });
     }
   }
 
@@ -685,7 +723,7 @@
     var photosReq = fetch('photos.json', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .catch(function () { return null; });
-    var videosReq = fetch('gallery-videos.json?v=20261222b', { cache: 'no-store' })
+    var videosReq = fetch('gallery-videos.json?v=20261223a', { cache: 'no-store' })
       .then(function (res) { if (!res.ok) throw new Error('HTTP ' + res.status); return res.json(); })
       .catch(function () { return null; });
     Promise.all([photosReq, videosReq]).then(function (res) { initGallery(res[0], res[1]); });
