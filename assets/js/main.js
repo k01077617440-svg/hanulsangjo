@@ -953,15 +953,23 @@
     var starValueEl = document.getElementById('rvStarValue');
     var cardEl = form.closest ? form.closest('.review-card') : null;
     var sending = false;
+    var slowTimer = null;
+    var abortTimer = null;
 
-    function showError(msg) {
+    function clearTimers() {
+      if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
+      if (abortTimer) { clearTimeout(abortTimer); abortTimer = null; }
+    }
+    function showError(msg, isWait) {
       if (!errorEl) return;
       errorEl.textContent = msg;
+      errorEl.classList.toggle('is-wait', !!isWait);
       errorEl.hidden = false;
     }
     function clearError() {
       if (!errorEl) return;
       errorEl.textContent = '';
+      errorEl.classList.remove('is-wait');
       errorEl.hidden = true;
     }
 
@@ -981,6 +989,7 @@
     form.addEventListener('change', clearError);
 
     function showDone() {
+      clearTimers();
       sending = false;
       clearError();
       if (cardEl) cardEl.classList.add('is-done');
@@ -1030,11 +1039,24 @@
       }
       if (labelEl) labelEl.textContent = '접수 중입니다...';
 
-      fetch(ENDPOINT, {
+      var req = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload)
-      })
+      };
+      var controller = null;
+      if (typeof AbortController !== 'undefined') {
+        controller = new AbortController();
+        req.signal = controller.signal;
+        abortTimer = setTimeout(function () { try { controller.abort(); } catch (e) { /* 무시 */ } }, 120000);
+      }
+      // 응답이 조금 늦어질 때는 기다리라는 안내를 먼저 보여 준다 (접수는 계속 진행 중)
+      slowTimer = setTimeout(function () {
+        if (!sending) return;
+        showError('접수에 잠시 시간이 걸리고 있습니다. 창을 닫지 마시고 조금만 기다려 주세요.', true);
+      }, 8000);
+
+      fetch(ENDPOINT, req)
         .then(function (res) {
           return res.json().catch(function () { return null; }).then(function (data) {
             return { ok: res.ok, data: data };
@@ -1047,6 +1069,7 @@
           showDone();
         })
         .catch(function () {
+          clearTimers();
           sending = false;
           if (submitBtn) {
             submitBtn.disabled = false;
