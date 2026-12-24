@@ -23,7 +23,7 @@
       "label": "장지 사진",
       "caption": "봉안당·수목장·자연장 안치 의전",
       "short": "장지",
-      "cover": "assets/img/gallery/jangji-24.jpg",
+      "cover": "assets/img/gallery/jangji-28.jpg",
       "coverAlt": "봉안당·수목장·자연장 안치 의전"
     },
     {
@@ -31,7 +31,7 @@
       "label": "발인·의전 차량",
       "caption": "리무진·장의버스·운구 차량 운행",
       "short": "차량",
-      "cover": "assets/img/gallery/vehicle-18.jpg",
+      "cover": "assets/img/gallery/vehicle-21.jpg",
       "coverAlt": "리무진·장의버스·운구 차량 운행"
     }
   ],
@@ -243,6 +243,26 @@
     },
     {
       "category": "jangji",
+      "image": "assets/img/gallery/jangji-28.jpg",
+      "alt": "장지 사진 28 — 자연장(잔디장) 안장 의전, 안개 낀 잔디장지 행렬 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-27.jpg",
+      "alt": "장지 사진 27 — 자연장(잔디장) 안장 의전, 안장 전 잔디장 자리와 유족 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-26.jpg",
+      "alt": "장지 사진 26 — 자연장(잔디장) 안장 의전, 안장 직전 설명과 기도 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
+      "image": "assets/img/gallery/jangji-25.jpg",
+      "alt": "장지 사진 25 — 자연장(잔디장) 안장 의전, 흙 덮기 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "jangji",
       "image": "assets/img/gallery/jangji-24.jpg",
       "alt": "장지 사진 24 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
     },
@@ -360,6 +380,21 @@
       "category": "jangji",
       "image": "assets/img/gallery/jangji-01.jpg",
       "alt": "장지 사진 1 — 봉안당·수목장·자연장 안치 의전 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-21.jpg",
+      "alt": "발인·의전 차량 21 — 발인 묵념 배웅 (인물 얼굴 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-20.jpg",
+      "alt": "발인·의전 차량 20 — 발인 탑승 준비 (인물 얼굴 모자이크 처리)"
+    },
+    {
+      "category": "vehicle",
+      "image": "assets/img/gallery/vehicle-19.jpg",
+      "alt": "발인·의전 차량 19 — 장례식장 발인 출관 행렬 (인물 얼굴 모자이크 처리)"
     },
     {
       "category": "vehicle",
