@@ -727,6 +727,9 @@ strong { font-weight: 700; }
 .rv-input:focus { outline: none; border-color: var(--bronze); box-shadow: 0 0 0 4px rgba(184, 146, 90, .2); }
 .rv-input:focus-visible { outline: none; }
 .rv-textarea { min-height: 132px; line-height: 1.65; resize: vertical; }
+.rv-name-preview { margin: -2px 2px 0; font-size: 14.5px; line-height: 1.5; color: var(--ink-mute); }
+.rv-name-preview.is-live { color: var(--forest); font-weight: 600; }
+.rv-name-preview .rv-name-masked { font-weight: 700; color: var(--forest); letter-spacing: .02em; }
 .rv-visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0;
@@ -821,6 +824,7 @@ strong { font-weight: 700; }
   .review-modal-sub { font-size: 14px; }
   .rv-label { font-size: 16px; }
   .rv-input { font-size: 16.5px; padding: 12px 13px; }
+  .rv-name-preview { font-size: 13.5px; }
   .rv-textarea { min-height: 120px; }
   .rv-chip { min-height: 42px; padding: 7px 13px; font-size: 15px; }
   .rv-chips { gap: 6px; }

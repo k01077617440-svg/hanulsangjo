@@ -938,9 +938,42 @@
   /* ---------- 7. 이용 후기 (아담한 한 섹터 + 작성 모달 · Formsubmit AJAX) ----------
      - 이메일 원본은 소스에 넣지 않고, Formsubmit이 발급한 고유 문자열 주소만 쓴다.
      - 홈 화면은 reviews.json(승인된 후기)만 컴팩트하게 보여 주고, 작성은 팝업 모달에서 받는다.
-     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다. */
+     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다.
+     - 작성자 이름은 항상 가운데를 마스킹해서 보낸다 (미리보기 · 전송 · 공개 렌더링 3중 적용). */
   (function initReview() {
     var strip = document.getElementById('reviewStrip');
+
+    /* 작성자 이름 가운데 마스킹: 김경일 → 김○일, 김수 → 김○, 남궁민수 → 남○○수
+       - 끝에 붙은 '님'은 떼어 두었다가 그대로 다시 붙인다 (김경일님 → 김○일님)
+       - 이미 ○·X 등으로 가려 둔 자리는 그대로 둔다 (김OO, 김○일)
+       - 1글자는 그대로 표시한다 */
+    var MASK_SYMBOLS = '○〇◯●◎◉*＊';
+    function maskReviewerName(raw) {
+      var text = String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim();
+      if (!text) return '';
+      var suffix = '';
+      if (/님$/.test(text)) {
+        suffix = '님';
+        text = text.slice(0, -1).trim();
+      }
+      var chars = text.replace(/\s+/g, '').split('');
+      if (!chars.length) return suffix;
+      if (chars.length === 1) return chars.join('') + suffix;
+      var isLatinOnly = /^[A-Za-z]+$/.test(chars.join(''));
+      function isMaskChar(ch) {
+        if (MASK_SYMBOLS.indexOf(ch) !== -1) return true;
+        if (ch === 'O' || ch === 'X') return true;
+        if (!isLatinOnly && (ch === 'o' || ch === 'x')) return true;
+        return false;
+      }
+      var out = chars.slice();
+      var from = 1;
+      var to = chars.length === 2 ? 2 : chars.length - 1;
+      for (var i = from; i < to; i++) {
+        if (!isMaskChar(out[i])) out[i] = '○';
+      }
+      return out.join('') + suffix;
+    }
 
     /* 승인된 후기 목록 (reviews.json: [{ "name": "김OO님", "product": "일반장 3일장", "content": "..." }]) */
     function emptyMessage() {
@@ -958,7 +991,7 @@
           if (!item || typeof item !== 'object') return;
           var content = String(item.content || '').trim();
           if (!content) return;
-          var name = String(item.name || '').trim();
+          var name = maskReviewerName(item.name);
           var prod = String(item.product || '').trim();
           var card = document.createElement('article');
           card.className = 'review-item';
@@ -1007,6 +1040,8 @@
     var doneEl = document.getElementById('reviewDone');
     var dialogEl = modalEl.querySelector('.review-modal-dialog');
     var DEFAULT_LABEL = '후기 남기기';
+    var previewEl = document.getElementById('rvNamePreview');
+    var PREVIEW_DEFAULT = '성함 중간 글자는 자동으로 ○ 처리되어 표시됩니다.';
     var sending = false;
     var slowTimer = null;
     var abortTimer = null;
@@ -1036,6 +1071,22 @@
       var labelEl = submitBtn.querySelector('span');
       if (labelEl) labelEl.textContent = busy ? '접수 중입니다...' : DEFAULT_LABEL;
     }
+    function updateNamePreview() {
+      if (!previewEl) return;
+      var masked = maskReviewerName(nameEl ? nameEl.value : '');
+      if (!masked) {
+        previewEl.textContent = PREVIEW_DEFAULT;
+        previewEl.classList.remove('is-live');
+        return;
+      }
+      previewEl.textContent = '';
+      previewEl.appendChild(document.createTextNode('공개 표시: '));
+      var strong = document.createElement('strong');
+      strong.className = 'rv-name-masked';
+      strong.textContent = masked;
+      previewEl.appendChild(strong);
+      previewEl.classList.add('is-live');
+    }
     function resetState() {
       clearTimers();
       sending = false;
@@ -1044,6 +1095,7 @@
       if (doneEl) doneEl.hidden = true;
       setSubmitBusy(false);
       clearError();
+      updateNamePreview();
     }
 
     function openModal(trigger) {
@@ -1090,6 +1142,8 @@
     // 입력을 고치면 이전 오류 안내를 지운다
     form.addEventListener('input', clearError);
     form.addEventListener('change', clearError);
+    if (nameEl) nameEl.addEventListener('input', updateNamePreview);
+    updateNamePreview();
 
     function showDone() {
       clearTimers();
@@ -1107,9 +1161,10 @@
       if (sending) return;
       clearError();
 
-      var name = ((nameEl && nameEl.value) || '').replace(/\s+/g, ' ').trim();
+      var rawName = ((nameEl && nameEl.value) || '').replace(/\s+/g, ' ').trim();
+      var name = maskReviewerName(rawName);
       var content = ((contentEl && contentEl.value) || '').trim();
-      if (!name) { showError('작성자 성함 또는 별칭을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
+      if (!rawName || !name) { showError('작성자 성함 또는 별칭을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
       if (!content) { showError('후기 내용을 입력해 주세요.'); if (contentEl) contentEl.focus(); return; }
       if (!consentEl || !consentEl.checked) { showError('후기 공개 동의에 체크해 주세요.'); if (consentEl) consentEl.focus(); return; }
 

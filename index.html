@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261224i">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261224j">
 
   <!-- ===== 구조화 데이터 (JSON-LD) : FuneralHome(LocalBusiness) ===== -->
   <script type="application/ld+json">
@@ -942,7 +942,8 @@
         <!-- 1. 작성자 -->
         <div class="rv-field">
           <label class="rv-label" for="rvName">작성자 <span class="rv-hint">(성함 또는 별칭)</span></label>
-          <input class="rv-input" type="text" id="rvName" name="작성자" placeholder="예: 김OO님" maxlength="30" autocomplete="name" required>
+          <input class="rv-input" type="text" id="rvName" name="작성자" placeholder="예: 김OO님" maxlength="30" autocomplete="name" required aria-describedby="rvNamePreview">
+          <p class="rv-name-preview" id="rvNamePreview" aria-live="polite">성함 중간 글자는 자동으로 ○ 처리되어 표시됩니다.</p>
         </div>
 
         <!-- 2. 이용 상품 -->
@@ -1001,6 +1002,6 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261224i" defer></script>
+  <script src="assets/js/main.js?v=20261224j" defer></script>
 </body>
 </html>
