@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261224l">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261224m">
 
   <!-- ===== 구조화 데이터 (JSON-LD) : FuneralHome(LocalBusiness) ===== -->
   <script type="application/ld+json">
@@ -287,9 +287,14 @@
               <span class="review-kicker">REVIEW</span>
               <h2 class="review-box-h" id="reviewTitle">이용 후기</h2>
             </div>
-            <button class="review-pill" type="button" id="reviewOpenBtn" data-review-open aria-haspopup="dialog" aria-controls="reviewModal">
-              <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>후기 남기기</span>
-            </button>
+            <div class="review-box-actions">
+              <button class="review-pill review-pill--view" type="button" id="reviewViewOpenBtn" data-review-view-open aria-haspopup="dialog" aria-controls="reviewViewModal">
+                <span>후기 보기</span>
+              </button>
+              <button class="review-pill" type="button" id="reviewOpenBtn" data-review-open aria-haspopup="dialog" aria-controls="reviewModal">
+                <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>후기 남기기</span>
+              </button>
+            </div>
           </div>
           <!-- 승인된 후기 목록 (reviews.json 연동 · 0건이면 차분한 안내 한 줄) -->
           <div class="review-strip" id="reviewStrip" aria-live="polite">
@@ -932,6 +937,24 @@
     </div>
   </div>
 
+  <!-- ===== 이용 후기 전체 보기 모달 (후기 카드 · 후기 보기 버튼 클릭 시 열림) ===== -->
+  <div class="review-modal" id="reviewViewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewViewTitle">
+    <div class="review-modal-backdrop" data-rvv-close></div>
+    <div class="review-modal-dialog review-view-dialog" role="document">
+      <div class="review-modal-head">
+        <div>
+          <h3 id="reviewViewTitle">이용 후기</h3>
+          <p class="review-modal-sub" id="reviewViewSub">한울 후불 상조와 함께해 주신 유가족분들의 후기입니다.</p>
+        </div>
+        <button class="modal-close" type="button" data-rvv-close aria-label="후기 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <div class="review-view-list" id="reviewViewList" aria-live="polite"></div>
+      <div class="review-view-foot">
+        <button class="review-view-close" type="button" data-rvv-close>닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== 이용 후기 작성 모달 (후기 남기기 버튼 클릭 시 열림) ===== -->
   <div class="review-modal" id="reviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
     <div class="review-modal-backdrop" data-rv-close></div>
@@ -1013,6 +1036,6 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261224l" defer></script>
+  <script src="assets/js/main.js?v=20261224m" defer></script>
 </body>
 </html>

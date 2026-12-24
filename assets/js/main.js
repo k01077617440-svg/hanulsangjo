@@ -111,7 +111,7 @@
     if (galleryVideoModal && !galleryVideoModal.hidden && state !== 'galleryVideo') { closeGalleryVideo({ fromPopstate: true }); changed = true; }
     // 유튜브 iframe 등이 끼워 넣은 같은 상태의 히스토리 엔트리에 걸려 화면 변화가 없으면,
     // 뒤로 가기를 누른 사람의 의도대로 상태가 바뀌는 엔트리까지 한 칸 더 물러난다.
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden) || (reviewViewModal && !reviewViewModal.hidden);
     if (!changed && anyOpen && state && popBackTries < 8) {
       popBackTries++;
       history.back();
@@ -122,7 +122,7 @@
 
   /* ---------- 4-0. 모달 본문 스크롤 잠금 (여러 모달이 겹쳐 열릴 때 한쪽만 닫혀도 유지) ---------- */
   function syncBodyScrollLock() {
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden) || (reviewViewModal && !reviewViewModal.hidden);
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -147,6 +147,7 @@
   /* ---------- 4-1. 쇼츠 목록 모달 (대표 박스 클릭 시 열림) ---------- */
   var videoListModal = document.getElementById('videoListModal');
   var reviewModal = document.getElementById('reviewModal');
+  var reviewViewModal = document.getElementById('reviewViewModal');
   var videoFeatureBtn = document.getElementById('videoFeatureBtn');
   var lastListTrigger = null;
 
@@ -942,6 +943,7 @@
      - 작성자 이름은 항상 가운데를 마스킹해서 보낸다 (미리보기 · 전송 · 공개 렌더링 3중 적용). */
   (function initReview() {
     var strip = document.getElementById('reviewStrip');
+    var reviewItems = [];
 
     /* 작성자 이름 가운데 마스킹: 김경일 → 김○일, 김수 → 김○, 남궁민수 → 남○○수
        - 끝에 붙은 '님'은 떼어 두었다가 그대로 다시 붙인다 (김경일님 → 김○일님)
@@ -986,6 +988,7 @@
       if (!strip) return;
       strip.textContent = '';
       strip.classList.remove('has-items');
+      var normalized = [];
       if (Array.isArray(list)) {
         list.forEach(function (item) {
           if (!item || typeof item !== 'object') return;
@@ -993,8 +996,16 @@
           if (!content) return;
           var name = maskReviewerName(item.name);
           var prod = String(item.product || '').trim();
+          var idx = normalized.length;
+          normalized.push({ name: name, product: prod, content: content });
           var card = document.createElement('article');
           card.className = 'review-item';
+          card.setAttribute('role', 'button');
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('aria-haspopup', 'dialog');
+          card.setAttribute('aria-controls', 'reviewViewModal');
+          card.setAttribute('aria-label', (name ? name + ' 님의 ' : '고객 ') + '후기 전문 보기');
+          card.setAttribute('data-review-index', String(idx));
           var head = document.createElement('div');
           head.className = 'review-item-head';
           if (name) {
@@ -1014,9 +1025,22 @@
           text.className = 'review-item-text';
           text.textContent = content;
           card.appendChild(text);
+          var more = document.createElement('span');
+          more.className = 'review-item-more';
+          more.setAttribute('aria-hidden', 'true');
+          more.textContent = '전체 보기 ›';
+          card.appendChild(more);
+          card.addEventListener('click', function () { openReviewView(card, idx); });
+          card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              openReviewView(card, idx);
+            }
+          });
           strip.appendChild(card);
         });
       }
+      reviewItems = normalized;
       if (!strip.querySelector('.review-item')) strip.appendChild(emptyMessage());
       else strip.classList.add('has-items');
     }
@@ -1026,6 +1050,110 @@
         .then(renderReviews)
         .catch(function () { /* 파일이 없거나 오프라인이면 기본 안내 문구를 그대로 둔다 */ });
     }
+
+    /* ---------- 7-1. 이용 후기 전체 보기 모달 (후기 카드 · 후기 보기 버튼 → #reviewViewModal) ----------
+       - 읽기 전용: 상단에 마스킹된 이름 + 이용 상품 칩, 본문에는 후기 전문(줄바꿈 유지).
+       - 별점·날짜·이메일·실명은 표시하지 않는다 (reviews.json에는 이름·상품·내용만 있음).
+       - 닫기: 우상단 × · ESC · 배경 클릭 · 하단 닫기 버튼. */
+    var viewModal = document.getElementById('reviewViewModal');
+    var viewList = document.getElementById('reviewViewList');
+    var viewDialog = viewModal ? viewModal.querySelector('.review-modal-dialog') : null;
+    var lastViewTrigger = null;
+
+    function buildReviewViewItem(item, idx, highlight) {
+      var article = document.createElement('article');
+      article.className = 'review-view-item' + (highlight ? ' is-focus' : '');
+      article.setAttribute('data-review-index', String(idx));
+      var head = document.createElement('div');
+      head.className = 'review-view-head';
+      if (item.name) {
+        var nameEl = document.createElement('strong');
+        nameEl.className = 'review-view-name';
+        nameEl.textContent = item.name; /* maskReviewerName을 거친 이름만 넣는다 */
+        head.appendChild(nameEl);
+      }
+      if (item.product) {
+        var prodEl = document.createElement('span');
+        prodEl.className = 'review-view-prod';
+        prodEl.textContent = item.product;
+        head.appendChild(prodEl);
+      }
+      if (head.childNodes.length) article.appendChild(head);
+      var text = document.createElement('p');
+      text.className = 'review-view-text';
+      text.textContent = item.content;
+      article.appendChild(text);
+      return article;
+    }
+
+    function renderReviewView(focusIndex) {
+      if (!viewList) return;
+      viewList.textContent = '';
+      if (!reviewItems.length) {
+        var empty = document.createElement('p');
+        empty.className = 'review-view-empty';
+        empty.textContent = '아직 등록된 후기가 없습니다.';
+        viewList.appendChild(empty);
+        return;
+      }
+      var highlightIdx = reviewItems.length > 1 ? focusIndex : -1;
+      reviewItems.forEach(function (item, i) {
+        viewList.appendChild(buildReviewViewItem(item, i, i === highlightIdx));
+      });
+    }
+
+    function openReviewView(trigger, focusIndex) {
+      if (!viewModal || !viewList) return;
+      lastViewTrigger = trigger || null;
+      var idx = (typeof focusIndex === 'number') ? focusIndex : -1;
+      renderReviewView(idx);
+      viewModal.hidden = false;
+      syncBodyScrollLock();
+      pushModalHistory('reviewView');
+      if (viewDialog) viewDialog.scrollTop = 0;
+      viewList.scrollTop = 0;
+      if (reviewItems.length > 1 && idx >= 0) {
+        var target = viewList.querySelector('[data-review-index="' + idx + '"]');
+        if (target) {
+          var top = target.offsetTop - viewList.offsetTop - 10;
+          viewList.scrollTop = top > 0 ? top : 0;
+        }
+      }
+      var closeBtn = viewModal.querySelector('.modal-close');
+      if (closeBtn) closeBtn.focus();
+    }
+    function closeReviewView(opts) {
+      if (!viewModal || viewModal.hidden) return;
+      var fromPopstate = !!(opts && opts.fromPopstate);
+      viewModal.hidden = true;
+      syncBodyScrollLock();
+      if (lastViewTrigger && typeof lastViewTrigger.focus === 'function') lastViewTrigger.focus();
+      lastViewTrigger = null;
+      if (!fromPopstate) releaseModalHistory('reviewView');
+    }
+    function requestCloseReviewView() {
+      if (!viewModal || viewModal.hidden) return;
+      if (history.state && history.state[MODAL_HISTORY_KEY] === 'reviewView') history.back();
+      else closeReviewView();
+    }
+    if (viewModal) {
+      viewModal.addEventListener('click', function (e) {
+        if (e.target.closest('[data-rvv-close]')) requestCloseReviewView();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || viewModal.hidden) return;
+        e.preventDefault();
+        requestCloseReviewView();
+      });
+      window.addEventListener('popstate', function () {
+        if (viewModal.hidden) return;
+        var state = history.state && history.state[MODAL_HISTORY_KEY];
+        if (state !== 'reviewView') closeReviewView({ fromPopstate: true });
+      });
+    }
+    document.querySelectorAll('[data-review-view-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openReviewView(btn, -1); });
+    });
 
     var modalEl = reviewModal;
     var form = document.getElementById('reviewForm');

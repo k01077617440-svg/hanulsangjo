@@ -677,6 +677,12 @@ strong { font-weight: 700; }
 }
 .review-pill .icon { font-size: 16px; color: #E4C58E; }
 .review-pill:hover { background: var(--forest-700); transform: translateY(-1px); }
+.review-box-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.review-pill--view {
+  background: #FFFFFF; border-color: var(--bronze); color: var(--forest);
+  box-shadow: 0 4px 12px rgba(47, 69, 56, .08);
+}
+.review-pill--view:hover { background: var(--sage-50); color: var(--forest-700); border-color: var(--bronze-deep); }
 .review-strip {
   display: flex; align-items: center; gap: 10px;
   min-height: 46px; padding: 10px 16px;
@@ -690,11 +696,45 @@ strong { font-weight: 700; }
   flex: none; width: min(320px, 82vw); scroll-snap-align: start;
   display: flex; flex-direction: column; gap: 6px;
   padding: 12px 14px; background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 12px;
+  text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease, background-color .15s ease;
 }
+.review-item:hover { border-color: var(--bronze-soft); box-shadow: 0 6px 18px rgba(47, 69, 56, .10); transform: translateY(-1px); }
+.review-item:active { transform: translateY(0); background: var(--ivory-2); }
+.review-item:focus-visible { outline: 3px solid var(--bronze); outline-offset: 2px; }
+.review-item:hover .review-item-more { color: var(--bronze-deep); }
 .review-item-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .review-item-name { font-size: 15px; font-weight: 700; color: var(--ink); }
 .review-item-prod { padding: 2px 9px; border-radius: 999px; background: var(--sage-50); border: 1px solid var(--line-soft); font-size: 12.5px; font-weight: 700; color: var(--forest); }
-.review-item-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.review-item-text { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.review-item-more { align-self: flex-end; margin-top: -1px; font-size: 12.5px; font-weight: 700; line-height: 1.4; letter-spacing: .01em; color: var(--forest); transition: color .2s ease; }
+
+/* 이용 후기 전체 보기 모달 (읽기 전용 · 내부 스크롤) */
+.review-view-dialog { width: min(640px, 100%); gap: 12px; overflow: hidden; }
+.review-view-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 12px;
+  padding: 2px 4px 2px 2px; margin-right: -4px;
+  -webkit-overflow-scrolling: touch;
+}
+.review-view-item {
+  flex: none; display: flex; flex-direction: column; gap: 10px;
+  padding: 16px 18px 17px; background: #FFFFFF; border: 1px solid var(--line-soft); border-radius: 16px;
+}
+.review-view-item.is-focus { border-color: var(--bronze-soft); box-shadow: 0 0 0 3px rgba(184, 146, 90, .16); }
+.review-view-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.review-view-name { font-size: 16.5px; font-weight: 700; color: var(--ink); }
+.review-view-prod { padding: 2px 10px; border-radius: 999px; background: var(--sage-50); border: 1px solid var(--line-soft); font-size: 13px; font-weight: 700; color: var(--forest); }
+.review-view-text { margin: 0; font-size: 17.5px; line-height: 1.8; color: var(--ink-soft); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.review-view-empty { margin: 0; padding: 28px 12px; text-align: center; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.review-view-foot { flex: none; display: flex; justify-content: center; padding-top: 2px; }
+.review-view-close {
+  min-width: 132px; min-height: 46px; padding: 10px 28px; border-radius: 999px;
+  background: var(--forest); border: 1.5px solid var(--bronze); color: #FBF8F1;
+  font-size: 17px; font-weight: 700;
+  transition: background-color .2s ease;
+}
+.review-view-close:hover { background: var(--forest-700); }
 
 /* 이용 후기 작성 모달 (쇼츠·갤러리 모달과 같은 톤) */
 .review-modal { position: fixed; inset: 0; z-index: 195; display: flex; align-items: center; justify-content: center; padding: 16px; }
@@ -815,9 +855,18 @@ strong { font-weight: 700; }
 @media (max-width: 560px) {
   .review-box { padding: 12px 13px; border-radius: 18px; gap: 8px; }
   .review-kicker { font-size: 11.5px; }
-  .review-pill { min-height: 38px; padding: 7px 14px; font-size: 14.5px; }
+  .review-box-head { gap: 8px; }
+  .review-box-actions { gap: 6px; }
+  .review-pill { min-height: 38px; padding: 7px 11px; font-size: 14.5px; }
   .review-strip { padding: 9px 12px; }
   .review-empty { font-size: 14.5px; }
+  .review-view-dialog { max-height: calc(100dvh - 20px); }
+  .review-view-list { gap: 10px; }
+  .review-view-item { padding: 13px 14px 14px; border-radius: 14px; gap: 9px; }
+  .review-view-name { font-size: 15.5px; }
+  .review-view-prod { font-size: 12.5px; }
+  .review-view-text { font-size: 16.5px; line-height: 1.78; }
+  .review-view-close { min-height: 44px; font-size: 16px; }
   .review-modal { padding: 10px; }
   .review-modal-dialog { padding: 16px 14px 14px; border-radius: 18px; gap: 11px; }
   .review-modal-head h3 { font-size: 19px; }
@@ -833,6 +882,16 @@ strong { font-weight: 700; }
   .rv-submit { font-size: 17.5px; padding: 13px 18px; }
   .review-notice { font-size: 13.5px; }
   .review-done-text { font-size: 16px; }
+}
+
+/* 좁은 화면: REVIEW 라벨을 접고 후기 버튼 두 개를 한 줄에 나란히 유지한다 */
+@media (max-width: 430px) {
+  .review-box-title .review-kicker { display: none; }
+  .review-box-h { font-size: 1.05rem; }
+  .review-box-head { gap: 6px; }
+  .review-box-actions { gap: 5px; }
+  .review-pill { min-height: 36px; padding: 6px 9px; font-size: 13.5px; gap: 4px; }
+  .review-pill .icon { font-size: 14px; }
 }
 
 /* ==========================================================================
