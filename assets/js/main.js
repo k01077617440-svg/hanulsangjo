@@ -938,7 +938,7 @@
   /* ---------- 7. 이용 후기 (아담한 한 섹터 + 작성 모달 · Formsubmit AJAX) ----------
      - 이메일 원본은 소스에 넣지 않고, Formsubmit이 발급한 고유 문자열 주소만 쓴다.
      - 홈 화면은 reviews.json(승인된 후기)만 컴팩트하게 보여 주고, 작성은 팝업 모달에서 받는다.
-     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다.
+     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다. */
   (function initReview() {
     var strip = document.getElementById('reviewStrip');
 
