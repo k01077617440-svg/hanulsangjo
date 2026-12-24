@@ -28,7 +28,7 @@
       setNav(navToggle.getAttribute('aria-expanded') !== 'true');
     });
     mainNav.addEventListener('click', function (e) {
-      if (e.target.closest('a')) setNav(false);
+      if (e.target.closest('a, [data-nav-review-view], [data-nav-review-open]')) setNav(false);
     });
     document.addEventListener('click', function (e) {
       if (navToggle.getAttribute('aria-expanded') !== 'true') return;
@@ -1154,6 +1154,10 @@
     document.querySelectorAll('[data-review-view-open]').forEach(function (btn) {
       btn.addEventListener('click', function () { openReviewView(btn, -1); });
     });
+    /* 햄버거 메뉴의 '이용 후기 보기': 드로어가 닫히므로 포커스 복귀는 ☰ 버튼으로 */
+    document.querySelectorAll('[data-nav-review-view]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openReviewView(navToggle || btn, -1); });
+    });
 
     var modalEl = reviewModal;
     var form = document.getElementById('reviewForm');
@@ -1252,6 +1256,10 @@
 
     document.querySelectorAll('[data-review-open]').forEach(function (btn) {
       btn.addEventListener('click', function () { openModal(btn); });
+    });
+    /* 햄버거 메뉴의 '이용 후기 작성하기': 드로어가 닫히므로 포커스 복귀는 ☰ 버튼으로 */
+    document.querySelectorAll('[data-nav-review-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openModal(navToggle || btn); });
     });
     modalEl.addEventListener('click', function (e) {
       if (e.target.closest('[data-rv-close]')) requestClose();

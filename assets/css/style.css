@@ -134,6 +134,8 @@ strong { font-weight: 700; }
   transition: background-color .2s, color .2s;
 }
 .main-nav a:hover { background: var(--sage-50); color: var(--forest); }
+/* 이용 후기 보기/작성하기: 모바일 햄버거 메뉴(드로어)에서만 보인다 */
+.main-nav .nav-review-btn { display: none; }
 
 .btn-header { padding: 7px 18px 7px 15px; flex: none; }
 .btn-header .icon { font-size: 20px; }
@@ -937,6 +939,12 @@ strong { font-weight: 700; }
   }
   .main-nav.is-open { display: flex; }
   .main-nav a { padding: 12px 12px; font-size: 18px; border-radius: 10px; }
+  .main-nav .nav-review-btn {
+    display: block; width: 100%; padding: 12px 12px; border-radius: 10px; text-align: left;
+    font-size: 18px; font-weight: 500; color: var(--ink-soft);
+    transition: background-color .2s, color .2s;
+  }
+  .main-nav .nav-review-btn:hover { background: var(--sage-50); color: var(--forest); }
   .header-inner { justify-content: space-between; }
   .brand { margin-right: auto; }
 
