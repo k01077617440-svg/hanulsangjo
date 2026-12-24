@@ -111,7 +111,7 @@
     if (galleryVideoModal && !galleryVideoModal.hidden && state !== 'galleryVideo') { closeGalleryVideo({ fromPopstate: true }); changed = true; }
     // 유튜브 iframe 등이 끼워 넣은 같은 상태의 히스토리 엔트리에 걸려 화면 변화가 없으면,
     // 뒤로 가기를 누른 사람의 의도대로 상태가 바뀌는 엔트리까지 한 칸 더 물러난다.
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden);
     if (!changed && anyOpen && state && popBackTries < 8) {
       popBackTries++;
       history.back();
@@ -122,7 +122,7 @@
 
   /* ---------- 4-0. 모달 본문 스크롤 잠금 (여러 모달이 겹쳐 열릴 때 한쪽만 닫혀도 유지) ---------- */
   function syncBodyScrollLock() {
-    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden);
+    var anyOpen = (modal && !modal.hidden) || (lightbox && !lightbox.hidden) || (videoListModal && !videoListModal.hidden) || (galleryVideoModal && !galleryVideoModal.hidden) || (reviewModal && !reviewModal.hidden);
     document.body.style.overflow = anyOpen ? 'hidden' : '';
   }
 
@@ -146,6 +146,7 @@
 
   /* ---------- 4-1. 쇼츠 목록 모달 (대표 박스 클릭 시 열림) ---------- */
   var videoListModal = document.getElementById('videoListModal');
+  var reviewModal = document.getElementById('reviewModal');
   var videoFeatureBtn = document.getElementById('videoFeatureBtn');
   var lastListTrigger = null;
 
@@ -934,13 +935,68 @@
     });
   })();
 
-  /* ---------- 7. 이용 후기 남기기 (Formsubmit AJAX · 페이지 이동 없이 접수) ----------
+  /* ---------- 7. 이용 후기 (아담한 한 섹터 + 작성 모달 · Formsubmit AJAX) ----------
      - 이메일 원본은 소스에 넣지 않고, Formsubmit이 발급한 고유 문자열 주소만 쓴다.
-     - 필수 항목(작성자·후기 내용·공개 동의)을 확인하고 JSON으로 보낸 뒤,
-       성공하면 폼을 인라인 감사 메시지로 바꿔 보여 준다. */
-  (function initReviewForm() {
+     - 홈 화면은 reviews.json(승인된 후기)만 컴팩트하게 보여 주고, 작성은 팝업 모달에서 받는다.
+     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다.
+  (function initReview() {
+    var strip = document.getElementById('reviewStrip');
+
+    /* 승인된 후기 목록 (reviews.json: [{ "name": "김OO님", "product": "일반장 3일장", "content": "..." }]) */
+    function emptyMessage() {
+      var p = document.createElement('p');
+      p.className = 'review-empty';
+      p.textContent = '유가족분들의 소중한 후기를 기다리고 있습니다.';
+      return p;
+    }
+    function renderReviews(list) {
+      if (!strip) return;
+      strip.textContent = '';
+      strip.classList.remove('has-items');
+      if (Array.isArray(list)) {
+        list.forEach(function (item) {
+          if (!item || typeof item !== 'object') return;
+          var content = String(item.content || '').trim();
+          if (!content) return;
+          var name = String(item.name || '').trim();
+          var prod = String(item.product || '').trim();
+          var card = document.createElement('article');
+          card.className = 'review-item';
+          var head = document.createElement('div');
+          head.className = 'review-item-head';
+          if (name) {
+            var nameEl2 = document.createElement('strong');
+            nameEl2.className = 'review-item-name';
+            nameEl2.textContent = name;
+            head.appendChild(nameEl2);
+          }
+          if (prod) {
+            var prodEl = document.createElement('span');
+            prodEl.className = 'review-item-prod';
+            prodEl.textContent = prod;
+            head.appendChild(prodEl);
+          }
+          if (head.childNodes.length) card.appendChild(head);
+          var text = document.createElement('p');
+          text.className = 'review-item-text';
+          text.textContent = content;
+          card.appendChild(text);
+          strip.appendChild(card);
+        });
+      }
+      if (!strip.querySelector('.review-item')) strip.appendChild(emptyMessage());
+      else strip.classList.add('has-items');
+    }
+    if (strip) {
+      fetch('reviews.json', { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : []; })
+        .then(renderReviews)
+        .catch(function () { /* 파일이 없거나 오프라인이면 기본 안내 문구를 그대로 둔다 */ });
+    }
+
+    var modalEl = reviewModal;
     var form = document.getElementById('reviewForm');
-    if (!form) return;
+    if (!modalEl || !form) return;
     var ENDPOINT = 'https://formsubmit.co/ajax/e05a3d0317110b54f7f7f5a1d7416ad3';
     var nameEl = document.getElementById('rvName');
     var contentEl = document.getElementById('rvContent');
@@ -949,12 +1005,12 @@
     var submitBtn = document.getElementById('rvSubmit');
     var errorEl = document.getElementById('rvError');
     var doneEl = document.getElementById('reviewDone');
-    var starsEl = document.getElementById('rvStars');
-    var starValueEl = document.getElementById('rvStarValue');
-    var cardEl = form.closest ? form.closest('.review-card') : null;
+    var dialogEl = modalEl.querySelector('.review-modal-dialog');
+    var DEFAULT_LABEL = '후기 남기기';
     var sending = false;
     var slowTimer = null;
     var abortTimer = null;
+    var lastTrigger = null;
 
     function clearTimers() {
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
@@ -972,17 +1028,64 @@
       errorEl.classList.remove('is-wait');
       errorEl.hidden = true;
     }
-
-    // 선택한 별점을 숫자로 표시 (기본 5점)
-    function syncStars() {
-      if (!starsEl) return;
-      var checked = form.querySelector('input[name="별점"]:checked');
-      var val = checked ? checked.value : '5점';
-      starsEl.setAttribute('data-rating', val.replace(/[^0-9]/g, '') || '5');
-      if (starValueEl) starValueEl.textContent = val;
+    function setSubmitBusy(busy) {
+      if (!submitBtn) return;
+      submitBtn.disabled = !!busy;
+      if (busy) submitBtn.setAttribute('aria-busy', 'true');
+      else submitBtn.removeAttribute('aria-busy');
+      var labelEl = submitBtn.querySelector('span');
+      if (labelEl) labelEl.textContent = busy ? '접수 중입니다...' : DEFAULT_LABEL;
     }
-    if (starsEl) starsEl.addEventListener('change', syncStars);
-    syncStars();
+    function resetState() {
+      clearTimers();
+      sending = false;
+      form.reset();
+      form.hidden = false;
+      if (doneEl) doneEl.hidden = true;
+      setSubmitBusy(false);
+      clearError();
+    }
+
+    function openModal(trigger) {
+      resetState();
+      lastTrigger = trigger || null;
+      modalEl.hidden = false;
+      syncBodyScrollLock();
+      pushModalHistory('review');
+      if (dialogEl) dialogEl.scrollTop = 0;
+      if (nameEl) nameEl.focus();
+    }
+    function closeModal(opts) {
+      if (modalEl.hidden) return;
+      var fromPopstate = !!(opts && opts.fromPopstate);
+      modalEl.hidden = true;
+      syncBodyScrollLock();
+      if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      lastTrigger = null;
+      if (!fromPopstate) releaseModalHistory('review');
+    }
+    function requestClose() {
+      if (modalEl.hidden) return;
+      if (history.state && history.state[MODAL_HISTORY_KEY] === 'review') history.back();
+      else closeModal();
+    }
+
+    document.querySelectorAll('[data-review-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { openModal(btn); });
+    });
+    modalEl.addEventListener('click', function (e) {
+      if (e.target.closest('[data-rv-close]')) requestClose();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || modalEl.hidden) return;
+      e.preventDefault();
+      requestClose();
+    });
+    window.addEventListener('popstate', function () {
+      if (modalEl.hidden) return;
+      var state = history.state && history.state[MODAL_HISTORY_KEY];
+      if (state !== 'review') closeModal({ fromPopstate: true });
+    });
 
     // 입력을 고치면 이전 오류 안내를 지운다
     form.addEventListener('input', clearError);
@@ -992,15 +1095,11 @@
       clearTimers();
       sending = false;
       clearError();
-      if (cardEl) cardEl.classList.add('is-done');
       form.hidden = true;
       if (!doneEl) return;
       doneEl.hidden = false;
+      if (dialogEl) dialogEl.scrollTop = 0;
       try { doneEl.focus({ preventScroll: true }); } catch (e) { try { doneEl.focus(); } catch (e2) { /* 무시 */ } }
-      var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-      if (doneEl.scrollIntoView) {
-        try { doneEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } catch (e) { /* 무시 */ }
-      }
     }
 
     form.addEventListener('submit', function (e) {
@@ -1017,11 +1116,9 @@
       // 스팸 방지용 숨김 필드에 값이 들어 있으면 전송하지 않고 접수된 것처럼만 보여 준다
       if (honeyEl && honeyEl.value) { showDone(); return; }
 
-      var checkedStar = form.querySelector('input[name="별점"]:checked');
       var checkedProduct = form.querySelector('input[name="이용 상품"]:checked');
       var payload = {
         '작성자': name,
-        '별점': checkedStar ? checkedStar.value : '5점',
         '이용 상품': checkedProduct ? checkedProduct.value : '잘 모르겠음',
         '후기 내용': content,
         '공개 동의': '동의함',
@@ -1031,13 +1128,7 @@
       };
 
       sending = true;
-      var labelEl = submitBtn ? submitBtn.querySelector('span') : null;
-      var oldLabel = labelEl ? labelEl.textContent : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.setAttribute('aria-busy', 'true');
-      }
-      if (labelEl) labelEl.textContent = '접수 중입니다...';
+      setSubmitBusy(true);
 
       var req = {
         method: 'POST',
@@ -1071,13 +1162,10 @@
         .catch(function () {
           clearTimers();
           sending = false;
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.removeAttribute('aria-busy');
-          }
-          if (labelEl) labelEl.textContent = oldLabel;
+          setSubmitBusy(false);
           showError('지금은 접수가 원활하지 않습니다. 잠시 후 다시 시도해 주시거나 전화 010-8282-3094로 편하게 연락 주세요.');
         });
     });
   })();
+
 })();

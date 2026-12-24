@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261224h">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261224i">
 
   <!-- ===== 구조화 데이터 (JSON-LD) : FuneralHome(LocalBusiness) ===== -->
   <script type="application/ld+json">
@@ -278,97 +278,22 @@
       </div>
     </section>
 
-    <!-- ===== 이용 후기 남기기 (의전 현장 사진 갤러리 바로 위 · 오직 이용 후기 전용) ===== -->
+    <!-- ===== 이용 후기 (아담한 한 섹터 · 의전 현장 사진 갤러리 바로 위 · 작성은 팝업 모달에서) ===== -->
     <section class="section reviews" id="review" aria-labelledby="reviewTitle">
       <div class="container">
-        <header class="section-head">
-          <p class="eyebrow">REVIEW</p>
-          <h2 class="section-title" id="reviewTitle">이용 후기 <span class="accent">남기기</span></h2>
-          <p class="section-sub">한울 후불 상조와 함께해 주신 유가족분들의 소중한 후기를 남겨 주세요.</p>
-        </header>
-
-        <div class="review-card">
-          <form class="review-form" id="reviewForm" action="https://formsubmit.co/e05a3d0317110b54f7f7f5a1d7416ad3" method="POST" aria-describedby="reviewNotice">
-            <!-- Formsubmit.co 설정 값 (페이지에는 보이지 않음) -->
-            <input type="hidden" name="_subject" value="[한울 후불 상조] 홈페이지 이용 후기">
-            <input type="hidden" name="_captcha" value="false">
-            <input type="hidden" name="_template" value="table">
-
-            <!-- 1. 작성자 -->
-            <div class="rv-field">
-              <label class="rv-label" for="rvName">작성자 <span class="rv-hint">(성함 또는 별칭)</span></label>
-              <input class="rv-input" type="text" id="rvName" name="작성자" placeholder="예: 김OO님" maxlength="30" autocomplete="name" required>
+        <div class="review-box">
+          <div class="review-box-head">
+            <div class="review-box-title">
+              <span class="review-kicker">REVIEW</span>
+              <h2 class="review-box-h" id="reviewTitle">이용 후기</h2>
             </div>
-
-            <!-- 2. 별점 -->
-            <fieldset class="rv-field rv-field--stars">
-              <legend class="rv-label">별점</legend>
-              <div class="rv-stars" id="rvStars" data-rating="5" role="radiogroup" aria-label="별점 선택 (기본 5점)">
-                <input class="rv-visually-hidden rv-star-radio" type="radio" id="rvStar5" name="별점" value="5점" checked>
-                <label class="rv-star" for="rvStar5" aria-label="별점 5점"><span aria-hidden="true">★</span></label>
-                <input class="rv-visually-hidden rv-star-radio" type="radio" id="rvStar4" name="별점" value="4점">
-                <label class="rv-star" for="rvStar4" aria-label="별점 4점"><span aria-hidden="true">★</span></label>
-                <input class="rv-visually-hidden rv-star-radio" type="radio" id="rvStar3" name="별점" value="3점">
-                <label class="rv-star" for="rvStar3" aria-label="별점 3점"><span aria-hidden="true">★</span></label>
-                <input class="rv-visually-hidden rv-star-radio" type="radio" id="rvStar2" name="별점" value="2점">
-                <label class="rv-star" for="rvStar2" aria-label="별점 2점"><span aria-hidden="true">★</span></label>
-                <input class="rv-visually-hidden rv-star-radio" type="radio" id="rvStar1" name="별점" value="1점">
-                <label class="rv-star" for="rvStar1" aria-label="별점 1점"><span aria-hidden="true">★</span></label>
-              </div>
-              <p class="rv-star-readout" id="rvStarReadout" aria-live="polite"><span class="rv-star-readout-label">선택한 별점</span> <strong id="rvStarValue">5점</strong></p>
-            </fieldset>
-
-            <!-- 3. 이용 상품 -->
-            <fieldset class="rv-field">
-              <legend class="rv-label">이용 상품 <span class="rv-hint">(선택)</span></legend>
-              <div class="rv-chips">
-                <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd1" name="이용 상품" value="무빈소 2일장">
-                <label class="rv-chip" for="rvProd1">무빈소 2일장</label>
-                <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd2" name="이용 상품" value="가족장 3일장">
-                <label class="rv-chip" for="rvProd2">가족장 3일장</label>
-                <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd3" name="이용 상품" value="일반장 3일장">
-                <label class="rv-chip" for="rvProd3">일반장 3일장</label>
-                <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd4" name="이용 상품" value="VIP 3일장">
-                <label class="rv-chip" for="rvProd4">VIP 3일장</label>
-                <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd5" name="이용 상품" value="잘 모르겠음" checked>
-                <label class="rv-chip" for="rvProd5">잘 모르겠음</label>
-              </div>
-            </fieldset>
-
-            <!-- 4. 후기 내용 -->
-            <div class="rv-field">
-              <label class="rv-label" for="rvContent">후기 내용</label>
-              <textarea class="rv-input rv-textarea" id="rvContent" name="후기 내용" rows="5" maxlength="1200" placeholder="이용하시면서 느끼신 점을 편하게 적어 주세요." required></textarea>
-            </div>
-
-            <!-- 5. 공개 동의 -->
-            <label class="rv-consent" for="rvConsent">
-              <input class="rv-visually-hidden rv-consent-input" type="checkbox" id="rvConsent" name="공개 동의" value="동의함" required>
-              <span class="rv-checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-              <span class="rv-consent-text">작성한 후기는 확인 후 홈페이지에 공개되는 것에 동의합니다.</span>
-            </label>
-
-            <!-- 숨김 스팸 방지 필드 (사람에게는 보이지 않음) -->
-            <div class="rv-hp" aria-hidden="true">
-              <input type="text" id="rvHoney" name="_honey" tabindex="-1" autocomplete="off" aria-label="스팸 방지용 숨김 입력칸">
-            </div>
-
-            <p class="rv-error" id="rvError" role="alert" hidden></p>
-
-            <!-- 7. 제출 버튼 -->
-            <button class="btn btn-call rv-submit" type="submit" id="rvSubmit">
-              <svg class="icon" aria-hidden="true"><use href="#i-star"/></svg>
-              <span>이용 후기 남기기</span>
+            <button class="review-pill" type="button" id="reviewOpenBtn" data-review-open aria-haspopup="dialog" aria-controls="reviewModal">
+              <svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg><span>후기 남기기</span>
             </button>
-
-            <p class="review-notice" id="reviewNotice">남겨 주신 후기는 광고·스팸 확인을 거쳐 홈페이지에 정중히 게시됩니다.<br>(전화번호 등 개인정보는 후기 본문에 적지 말아 주세요.)</p>
-          </form>
-
-          <!-- 제출 완료 (페이지 이동 없이 인라인 표시) -->
-          <div class="review-done" id="reviewDone" role="status" aria-live="polite" tabindex="-1" hidden>
-            <span class="review-done-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-            <strong class="review-done-title">소중한 후기 감사합니다.</strong>
-            <p class="review-done-text">확인 후 홈페이지에 정중히 게시하겠습니다.</p>
+          </div>
+          <!-- 승인된 후기 목록 (reviews.json 연동 · 0건이면 차분한 안내 한 줄) -->
+          <div class="review-strip" id="reviewStrip" aria-live="polite">
+            <p class="review-empty" id="reviewEmpty">유가족분들의 소중한 후기를 기다리고 있습니다.</p>
           </div>
         </div>
       </div>
@@ -996,6 +921,86 @@
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261224h" defer></script>
+  <!-- ===== 이용 후기 작성 모달 (후기 남기기 버튼 클릭 시 열림) ===== -->
+  <div class="review-modal" id="reviewModal" hidden role="dialog" aria-modal="true" aria-labelledby="reviewModalTitle">
+    <div class="review-modal-backdrop" data-rv-close></div>
+    <div class="review-modal-dialog" role="document">
+      <div class="review-modal-head">
+        <div>
+          <h3 id="reviewModalTitle">이용 후기 남기기</h3>
+          <p class="review-modal-sub">한울 후불 상조와 함께해 주신 유가족분들의 소중한 후기를 남겨 주세요.</p>
+        </div>
+        <button class="modal-close" type="button" data-rv-close aria-label="후기 작성 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+
+      <form class="review-form" id="reviewForm" action="https://formsubmit.co/e05a3d0317110b54f7f7f5a1d7416ad3" method="POST" aria-describedby="reviewNotice">
+        <!-- Formsubmit.co 설정 값 (페이지에는 보이지 않음) -->
+        <input type="hidden" name="_subject" value="[한울 후불 상조] 홈페이지 이용 후기">
+        <input type="hidden" name="_captcha" value="false">
+        <input type="hidden" name="_template" value="table">
+
+        <!-- 1. 작성자 -->
+        <div class="rv-field">
+          <label class="rv-label" for="rvName">작성자 <span class="rv-hint">(성함 또는 별칭)</span></label>
+          <input class="rv-input" type="text" id="rvName" name="작성자" placeholder="예: 김OO님" maxlength="30" autocomplete="name" required>
+        </div>
+
+        <!-- 2. 이용 상품 -->
+        <fieldset class="rv-field">
+          <legend class="rv-label">이용 상품 <span class="rv-hint">(선택)</span></legend>
+          <div class="rv-chips">
+            <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd1" name="이용 상품" value="무빈소 2일장">
+            <label class="rv-chip" for="rvProd1">무빈소 2일장</label>
+            <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd2" name="이용 상품" value="가족장 3일장">
+            <label class="rv-chip" for="rvProd2">가족장 3일장</label>
+            <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd3" name="이용 상품" value="일반장 3일장">
+            <label class="rv-chip" for="rvProd3">일반장 3일장</label>
+            <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd4" name="이용 상품" value="VIP 3일장">
+            <label class="rv-chip" for="rvProd4">VIP 3일장</label>
+            <input class="rv-visually-hidden rv-chip-radio" type="radio" id="rvProd5" name="이용 상품" value="잘 모르겠음" checked>
+            <label class="rv-chip" for="rvProd5">잘 모르겠음</label>
+          </div>
+        </fieldset>
+
+        <!-- 3. 후기 내용 -->
+        <div class="rv-field">
+          <label class="rv-label" for="rvContent">후기 내용</label>
+          <textarea class="rv-input rv-textarea" id="rvContent" name="후기 내용" rows="5" maxlength="1200" placeholder="이용하시면서 느끼신 점을 편하게 적어 주세요." required></textarea>
+        </div>
+
+        <!-- 4. 공개 동의 -->
+        <label class="rv-consent" for="rvConsent">
+          <input class="rv-visually-hidden rv-consent-input" type="checkbox" id="rvConsent" name="공개 동의" value="동의함" required>
+          <span class="rv-checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+          <span class="rv-consent-text">작성한 후기는 확인 후 홈페이지에 공개되는 것에 동의합니다.</span>
+        </label>
+
+        <!-- 숨김 스팸 방지 필드 (사람에게는 보이지 않음) -->
+        <div class="rv-hp" aria-hidden="true">
+          <input type="text" id="rvHoney" name="_honey" tabindex="-1" autocomplete="off" aria-label="스팸 방지용 숨김 입력칸">
+        </div>
+
+        <p class="rv-error" id="rvError" role="alert" hidden></p>
+
+        <!-- 제출 버튼 -->
+        <button class="btn btn-call rv-submit" type="submit" id="rvSubmit">
+          <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+          <span>후기 남기기</span>
+        </button>
+
+        <p class="review-notice" id="reviewNotice">광고·스팸 확인 후 정중히 게시됩니다. 전화번호 등 개인정보는 본문에 적지 말아 주세요.</p>
+      </form>
+
+      <!-- 제출 완료 (모달 안 감사 메시지) -->
+      <div class="review-done" id="reviewDone" role="status" aria-live="polite" tabindex="-1" hidden>
+        <span class="review-done-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+        <strong class="review-done-title">소중한 후기 감사합니다.</strong>
+        <p class="review-done-text">확인 후 홈페이지에 정중히 게시하겠습니다.</p>
+        <button class="review-done-close" type="button" data-rv-close>닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/main.js?v=20261224i" defer></script>
 </body>
 </html>
