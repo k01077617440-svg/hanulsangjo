@@ -690,7 +690,7 @@ strong { font-weight: 700; }
 
 /* 별점 (큰 별 1~5, 기본 5점) */
 .rv-field--stars { gap: 6px; }
-.rv-stars { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.rv-stars { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 4px; flex-wrap: wrap; }
 .rv-visually-hidden {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0;
