@@ -7,8 +7,8 @@
       "label": "빈소 사진",
       "caption": "빈소 제단과 조문 맞이",
       "short": "빈소",
-      "cover": "assets/img/gallery/binso-15.jpg",
-      "coverAlt": "빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+      "cover": "assets/img/gallery/binso-15.jpg?v=20261226c",
+      "coverAlt": "빈소 제단과 조문 맞이 (영정 얼굴 모자이크·성함 가운데 글자 가림 처리)"
     },
     {
       "id": "ipgwan",
@@ -38,18 +38,18 @@
   "photos": [
     {
       "category": "binso",
-      "image": "assets/img/gallery/binso-15.jpg",
-      "alt": "빈소 사진 15 — 분당서울대병원 장례식장 빈소 제단 전체 (영정 얼굴·성함 모자이크 처리)"
+      "image": "assets/img/gallery/binso-15.jpg?v=20261226c",
+      "alt": "빈소 사진 15 — 분당서울대병원 장례식장 빈소 제단 전체 (영정 얼굴 모자이크·성함 가운데 글자 가림 처리)"
     },
     {
       "category": "binso",
-      "image": "assets/img/gallery/binso-14.jpg",
-      "alt": "빈소 사진 14 — 빈소 제단 근접, 영정과 위패·꽃장식 (영정 얼굴·성함 모자이크 처리)"
+      "image": "assets/img/gallery/binso-14.jpg?v=20261226c",
+      "alt": "빈소 사진 14 — 빈소 제단 근접, 영정과 위패·꽃장식 (영정 얼굴 모자이크·성함 가운데 글자 가림 처리)"
     },
     {
       "category": "binso",
-      "image": "assets/img/gallery/binso-13.jpg",
-      "alt": "빈소 사진 13 — 빈소 안내판, 분당서울대병원 장례식장 12호(3층) 입관·발인·장지 안내 (성함 모자이크 처리)"
+      "image": "assets/img/gallery/binso-13.jpg?v=20261226c",
+      "alt": "빈소 사진 13 — 빈소 안내판, 분당서울대병원 장례식장 12호(3층) 입관·발인·장지 안내 (영정 얼굴 모자이크·성함 가운데 글자 가림 처리)"
     },
     {
       "category": "binso",
