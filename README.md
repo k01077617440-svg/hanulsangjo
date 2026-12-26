@@ -29,7 +29,7 @@ assets/
 - `photos.json` — 카테고리(`binso` · `ipgwan` · `jangji` · `vehicle`) 안에서 번호가 큰 사진이 맨 앞 (`binso-12` → `binso-01`).
   `categories[].cover` 도 최신 사진(없으면 그 카테고리의 첫 사진)으로 둔다.
 - `gallery-videos.json` — `videos` 배열 맨 앞이 최신 영상이며 대표 카드 포스터·재생 대상이 된다 (`memorial-03` → `memorial-02` → `memorial-01`).
-- 쇼츠(`index.html` `#videoList`) — 최신 편이 맨 앞 (`14편` → `1편`).
+- 쇼츠(`index.html` `#videoList`) — 최신 편이 맨 앞 (`15편` → `1편`).
 - `assets/js/main.js` 가 파일 이름·id 끝의 번호(`-12`, `8편`)를 보고 **큰 번호가 앞에 오도록 자동 정렬**하므로, 번호가 붙은 항목은 배열 순서를 어떻게 넣어도 최신순으로 보인다.
   번호가 없는 항목(날짜나 이름만 있는 경우)은 번호 붙은 항목과 섞이면 자동 정렬을 건너뛰고 **배열에 적힌 순서(맨 앞이 최신)** 를 그대로 보여 준다.
 
@@ -86,7 +86,7 @@ assets/
 
 ## 쇼츠 영상
 
-`index.html` 의 `#videos` 섹션에 유튜브 쇼츠 1~14편이 들어 있습니다. 카드를 누르면 재생 모달이 열리고,
+`index.html` 의 `#videos` 섹션에 유튜브 쇼츠 1~15편이 들어 있습니다. 카드를 누르면 재생 모달이 열리고,
 새 영상을 추가할 때는 카드 한 개를 복사해 `href` · `data-video-id` · `data-video-title` · 이미지 경로만
 바꿔 주면 됩니다. 목록(`#videoList`)은 **맨 앞에 추가**하고, 편수(`data-video-title` 의 `N편`)를 하나 올립니다 —
 `main.js` 가 편수가 큰 것부터(최신 편이 맨 앞) 자동으로 정렬합니다.
