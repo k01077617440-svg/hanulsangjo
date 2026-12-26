@@ -1,13 +1,13 @@
 {
   "_comment": "한울 후불 상조 홈페이지 #gallery 사진 데이터입니다. 첫 화면에는 categories 의 각 항목이 대표 앨범 카드 하나로 보이며, cover 가 카드 대표 이미지입니다. photos 배열은 카테고리별로 최신 사진이 맨 앞(첫 번째)에 오도록 최신순으로 정렬해 두었습니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② photos 배열에서 해당 category 묶음의 맨 앞에 {category, image, alt} 항목을 추가하고 ③ categories 의 cover 도 필요하면 최신 사진으로 바꿉니다(cover 를 비우면 그 카테고리의 첫 사진이 자동으로 대표가 됩니다). categories 의 id 를 category 값으로 사용합니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요. 영정 얼굴·성함·번호판 등 개인정보는 반드시 모자이크(블러) 처리합니다.",
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-26",
   "categories": [
     {
       "id": "binso",
       "label": "빈소 사진",
       "caption": "빈소 제단과 조문 맞이",
       "short": "빈소",
-      "cover": "assets/img/gallery/binso-12.jpg",
+      "cover": "assets/img/gallery/binso-15.jpg",
       "coverAlt": "빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
     },
     {
@@ -36,6 +36,21 @@
     }
   ],
   "photos": [
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-15.jpg",
+      "alt": "빈소 사진 15 — 분당서울대병원 장례식장 빈소 제단 전체 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-14.jpg",
+      "alt": "빈소 사진 14 — 빈소 제단 근접, 영정과 위패·꽃장식 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-13.jpg",
+      "alt": "빈소 사진 13 — 빈소 안내판, 분당서울대병원 장례식장 12호(3층) 입관·발인·장지 안내 (성함 모자이크 처리)"
+    },
     {
       "category": "binso",
       "image": "assets/img/gallery/binso-12.jpg",
