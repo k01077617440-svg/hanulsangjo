@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap">
 
-  <link rel="stylesheet" href="assets/css/style.css?v=20261228a">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261228b">
 
   <!-- ===== 구조화 데이터 (JSON-LD) : FuneralHome(LocalBusiness) ===== -->
   <script type="application/ld+json">
@@ -1000,12 +1000,8 @@
         <button class="modal-close" type="button" data-rv-close aria-label="후기 작성 닫기"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
-      <form class="review-form" id="reviewForm" action="https://formsubmit.co/e05a3d0317110b54f7f7f5a1d7416ad3" method="POST" aria-describedby="reviewNotice">
-        <!-- Formsubmit.co 설정 값 (페이지에는 보이지 않음) -->
-        <input type="hidden" name="_subject" value="[한울 후불 상조] 홈페이지 이용 후기">
-        <input type="hidden" name="_captcha" value="false">
-        <input type="hidden" name="_template" value="table">
-
+      <!-- 2026-12-28: 메일(Formsubmit) 경유 없이 Firebase Firestore REST로 즉시 등록 (스크립트 main.js가 전송) -->
+      <form class="review-form" id="reviewForm" novalidate aria-describedby="reviewNotice">
         <!-- 1. 작성자 -->
         <div class="rv-field">
           <label class="rv-label" for="rvName">작성자 <span class="rv-hint">(성함 또는 별칭)</span></label>
@@ -1033,14 +1029,14 @@
         <!-- 3. 후기 내용 -->
         <div class="rv-field">
           <label class="rv-label" for="rvContent">후기 내용</label>
-          <textarea class="rv-input rv-textarea" id="rvContent" name="후기 내용" rows="5" maxlength="1200" placeholder="이용하시면서 느끼신 점을 편하게 적어 주세요." required></textarea>
+          <textarea class="rv-input rv-textarea" id="rvContent" name="후기 내용" rows="5" maxlength="2000" placeholder="이용하시면서 느끼신 점을 편하게 적어 주세요." required></textarea>
         </div>
 
         <!-- 4. 공개 동의 -->
         <label class="rv-consent" for="rvConsent">
           <input class="rv-visually-hidden rv-consent-input" type="checkbox" id="rvConsent" name="공개 동의" value="동의함" required>
           <span class="rv-checkbox" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-          <span class="rv-consent-text">작성한 후기는 확인 후 홈페이지에 공개되는 것에 동의합니다.</span>
+          <span class="rv-consent-text">작성한 후기는 이름 가운데 글자 등을 가려 홈페이지에 바로 공개되는 것에 동의합니다.</span>
         </label>
 
         <!-- 숨김 스팸 방지 필드 (사람에게는 보이지 않음) -->
@@ -1056,19 +1052,19 @@
           <span>후기 남기기</span>
         </button>
 
-        <p class="review-notice" id="reviewNotice">광고·스팸 확인 후 정중히 게시됩니다. 전화번호 등 개인정보는 본문에 적지 말아 주세요.</p>
+        <p class="review-notice" id="reviewNotice">작성하신 후기는 이름 가운데 글자·연락처를 자동 보호한 뒤 바로 등록됩니다.</p>
       </form>
 
       <!-- 제출 완료 (모달 안 감사 메시지) -->
       <div class="review-done" id="reviewDone" role="status" aria-live="polite" tabindex="-1" hidden>
         <span class="review-done-icon" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
-        <strong class="review-done-title">소중한 후기가 정상 접수되었습니다.</strong>
-        <p class="review-done-text">확인을 거쳐 최대 10분 이내에 홈페이지에 자동 등록됩니다. 다시 제출하실 필요는 없습니다.</p>
+        <strong class="review-done-title">소중한 후기가 바로 등록되었습니다. 감사합니다.</strong>
+        <p class="review-done-text">작성하신 후기는 이름 가운데 글자·연락처를 자동 보호한 뒤 바로 등록됩니다.</p>
         <button class="review-done-close" type="button" data-rv-close>닫기</button>
       </div>
     </div>
   </div>
 
-  <script src="assets/js/main.js?v=20261228a" defer></script>
+  <script src="assets/js/main.js?v=20261228b" defer></script>
 </body>
 </html>

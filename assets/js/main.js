@@ -752,8 +752,9 @@
     var VISIT_KEY_DAILY = 'hanul_visit_daily';
     var VISIT_KEY_TOTAL = 'hanul_visit_total';
     // 2026-12-23: 유입 채널 카운터 1회 영구 기록 키(브라우저당 채널별 딱 1회)
-    var SRC_KEY = { daangn: 'hanul_src_daangn', video: 'hanul_src_video', youtube: 'hanul_src_youtube', tiktok: 'hanul_src_tiktok' };
-    var SRC_COUNTER = { daangn: 'src-daangn', video: 'src-video', youtube: 'src-youtube', tiktok: 'src-tiktok' };
+    // 2026-12-28: 명함QR(?src=card) · 카톡(?src=kakao) 채널 추가 (기존 4개는 그대로)
+    var SRC_KEY = { daangn: 'hanul_src_daangn', video: 'hanul_src_video', youtube: 'hanul_src_youtube', tiktok: 'hanul_src_tiktok', card: 'hanul_src_card', kakao: 'hanul_src_kakao' };
+    var SRC_COUNTER = { daangn: 'src-daangn', video: 'src-video', youtube: 'src-youtube', tiktok: 'src-tiktok', card: 'src-card', kakao: 'src-kakao' };
     // 2026-12-22: 봇·자동화(Playwright 등)·카이 점검 브라우저는 방문자 수·후기 조회수 어디에도 포함하지 않는다
     var isBot = !!navigator.webdriver || /HeadlessChrome|Playwright|Puppeteer|Googlebot|Bingbot|NaverBot|Yeti/i.test(navigator.userAgent || '');
 
@@ -824,10 +825,10 @@
   /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
      - 일반 방문자: 누적 방문은 이 브라우저에서 영구히 딱 1번(hanul_visit_total),
        오늘 방문은 KST 날짜별로 하루 딱 1번(hanul_visit_daily)만 +1 (창을 닫았다 다시 열어도 중복 없음).
-     - 유입 채널(2026-12-23 추가): URL의 ?src= / utm_source= 또는 document.referrer로 채널을 판별해
-       src-daangn(당근) · src-video(유튜브·틱톡 합산) · src-youtube · src-tiktok를
+     - 유입 채널(2026-12-23 추가 · 2026-12-28 명함QR·카톡 추가): URL의 ?src= / utm_source= 또는 document.referrer로 채널을 판별해
+       src-daangn(당근) · src-video(유튜브·틱톡 합산) · src-youtube · src-tiktok · src-card(명함QR) · src-kakao(카톡)를
        채널마다 이 브라우저에서 영구히 딱 1번만 +1 한다
-       (hanul_src_daangn / hanul_src_video / hanul_src_youtube / hanul_src_tiktok = '1').
+       (hanul_src_daangn / hanul_src_video / hanul_src_youtube / hanul_src_tiktok / hanul_src_card / hanul_src_kakao = '1').
        같은 채널로 새로고침·재방문하거나 다른 날 다시 와도 중복 /hit/ 없음.
      - 대표님 기기(?owner=hanul7440) · ?stats=1 통계 화면 · ?nocount=1 · 봇은 +1에 절대 포함되지 않고
        /get/으로 조회만 한다.
@@ -871,16 +872,19 @@
       var needDaily = !countedToday;
 
       // 유입 채널 판별: URL 파라미터(?src= · utm_source=) 우선, 없으면 document.referrer
-      //   1순위 당근(daangn) / 2순위 유튜브·틱톡(video 합산, 참고용 youtube·tiktok도 함께)
+      //   당근(daangn) / 명함QR(card) / 카톡(kakao) / 유튜브·틱톡(video 합산, 참고용 youtube·tiktok도 함께)
       var ref = '';
       try { ref = (document.referrer || '').toLowerCase(); } catch (e) { /* 무시 */ }
       var byDaangn = srcParam === 'daangn' || srcParam === 'karrot' || utmParam === 'daangn' || utmParam === 'karrot';
+      var byCard = srcParam === 'card' || utmParam === 'card';
+      var byKakao = srcParam === 'kakao' || utmParam === 'kakao';
       var byYt = srcParam === 'youtube' || utmParam === 'youtube';
       var byTt = srcParam === 'tiktok' || utmParam === 'tiktok';
       var byVideo = srcParam === 'video' || utmParam === 'video';
-      if (!(byDaangn || byYt || byTt || byVideo)) {
-        // URL 파라미터가 없을 때만 referrer로 판별
+      if (!(byDaangn || byCard || byKakao || byYt || byTt || byVideo)) {
+        // URL 파라미터가 없을 때만 referrer로 판별 (카카오톡 인앱 브라우저는 pf.kakao.com 등에서 넘어온다)
         if (/daangn|karrot/.test(ref)) byDaangn = true;
+        else if (/kakao/.test(ref)) byKakao = true;
         else if (/youtube\.com|youtu\.be/.test(ref)) byYt = true;
         else if (/tiktok\.com/.test(ref)) byTt = true;
       }
@@ -898,6 +902,8 @@
         srcPending.push(id);
       }
       if (isDaangn) claimSrc('daangn');
+      if (byCard) claimSrc('card');
+      if (byKakao) claimSrc('kakao');
       if (isVideo) claimSrc('video');
       if (isVideo && byYt && !byTt) claimSrc('youtube');
       if (isVideo && byTt && !byYt) claimSrc('tiktok');
@@ -928,8 +934,10 @@
     var dailyReq = api('/get/' + NS + '/daily-' + today, true);
     var srcDaangnReq = api('/get/' + NS + '/src-daangn', true);
     var srcVideoReq = api('/get/' + NS + '/src-video', true);
+    var srcCardReq = api('/get/' + NS + '/src-card', true);
+    var srcKakaoReq = api('/get/' + NS + '/src-kakao', true);
 
-    // 6) 대표님·통계 화면에만 보이는 화면 최상단 관리자 바 (오늘·누적 + 유입 2개: 당근 / 유튜브·틱톡)
+    // 6) 대표님·통계 화면에만 보이는 화면 최상단 관리자 바 (오늘·누적 + 유입 4개: 당근 / 유튜브·틱톡 / 명함QR / 카톡)
     var bar = document.createElement('div');
     bar.id = 'ownerVisitBar';
     bar.className = 'owner-visit-bar';
@@ -945,9 +953,13 @@
       '</div>' +
       '<div class="ovb-line ovb-src-line">' +
         '<span class="ovb-src-ico" aria-hidden="true">↳</span>' +
-        '<span>당근 <b class="ovb-num" id="ownerSrcDaangnCount">–</b>명</span>' +
+        '<span class="ovb-src-item">당근 <b class="ovb-num" id="ownerSrcDaangnCount">–</b>명</span>' +
         '<span class="ovb-sep" aria-hidden="true">·</span>' +
-        '<span>유튜브·틱톡 <b class="ovb-num" id="ownerSrcVideoCount">–</b>명</span>' +
+        '<span class="ovb-src-item">유튜브·틱톡 <b class="ovb-num" id="ownerSrcVideoCount">–</b>명</span>' +
+        '<span class="ovb-sep" aria-hidden="true">·</span>' +
+        '<span class="ovb-src-item">명함QR <b class="ovb-num" id="ownerSrcCardCount">–</b>명</span>' +
+        '<span class="ovb-sep" aria-hidden="true">·</span>' +
+        '<span class="ovb-src-item">카톡 <b class="ovb-num" id="ownerSrcKakaoCount">–</b>명</span>' +
       '</div>';
     if (document.body) document.body.insertBefore(bar, document.body.firstChild);
 
@@ -955,24 +967,29 @@
     var totalEl = bar.querySelector('#ownerTotalCount');
     var srcDaangnEl = bar.querySelector('#ownerSrcDaangnCount');
     var srcVideoEl = bar.querySelector('#ownerSrcVideoCount');
+    var srcCardEl = bar.querySelector('#ownerSrcCardCount');
+    var srcKakaoEl = bar.querySelector('#ownerSrcKakaoCount');
     function fmt(n) { return n === null ? '–' : Number(n).toLocaleString('ko-KR'); }
 
-    Promise.all([totalReq, dailyReq, srcDaangnReq, srcVideoReq]).then(function (vals) {
+    Promise.all([totalReq, dailyReq, srcDaangnReq, srcVideoReq, srcCardReq, srcKakaoReq]).then(function (vals) {
       totalEl.textContent = fmt(vals[0]);
       todayEl.textContent = fmt(vals[1]);
       srcDaangnEl.textContent = fmt(vals[2]);
       srcVideoEl.textContent = fmt(vals[3]);
+      srcCardEl.textContent = fmt(vals[4]);
+      srcKakaoEl.textContent = fmt(vals[5]);
     }).catch(function () {
       bar.classList.add('is-error');
       bar.title = '방문자 통계를 불러오지 못했습니다';
     });
   })();
 
-  /* ---------- 7. 이용 후기 (아담한 한 섹터 + 작성 모달 · Formsubmit AJAX) ----------
-     - 이메일 원본은 소스에 넣지 않고, Formsubmit이 발급한 고유 문자열 주소만 쓴다.
-     - 홈 화면은 reviews.json(승인된 후기)만 컴팩트하게 보여 주고, 작성은 팝업 모달에서 받는다.
-     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송한다.
-     - 작성자 이름은 항상 가운데를 마스킹해서 보낸다 (미리보기 · 전송 · 공개 렌더링 3중 적용). */
+  /* ---------- 7. 이용 후기 (아담한 한 섹터 + 작성 모달 · Firebase Firestore REST 즉시 등록) ----------
+     - 2026-12-28: 메일(Formsubmit) 경유를 없애고 Firestore REST(runQuery · documents:commit)로 0초 즉시 등록한다.
+     - 홈 화면에는 Firestore 최신 후기(최신순) → reviews.json 기본 후기를 rvId 해시 기준으로 합쳐 보여 준다.
+       Firestore가 잠시 실패해도 reviews.json의 기본 후기 2건은 항상 표시된다.
+     - 작성자 · 이용 상품 · 후기 내용 · 공개 동의만 전송하며(저장 필드는 정확히 5개: name·product·content·approved·createdAt),
+       작성자 이름은 가운데 마스킹, 본문의 전화번호·이메일·주민번호는 저장 전에 자동으로 가린다. */
   (function initReview() {
     var strip = document.getElementById('reviewStrip');
     var reviewCountEl = document.getElementById('reviewCount');
@@ -1121,11 +1138,84 @@
       p.textContent = '유가족분들의 소중한 후기를 기다리고 있습니다.';
       return p;
     }
+    /* ---------- 7-0. Firebase Firestore REST (0초 즉시 후기 등록 · 메일 경유 없음) ----------
+       - 프로젝트 hanulsangjo-reviews(서울 asia-northeast3 · Spark 무료) · 컬렉션 reviews
+       - SDK CDN 없이 fetch만으로 읽기(runQuery: approved == true · createdAt DESC · 최대 50건)와
+         쓰기(documents:commit)를 한다. apiKey는 공개 클라이언트 식별자이고 실제 보호는 보안 규칙이 한다. */
+    var FS_PROJECT = 'hanulsangjo-reviews';
+    var FS_API_KEY = 'AIzaSyByKUxRE05DUU9j3GCMdmDsExv0h_WfzCY';
+    var FS_DOCS = 'https://firestore.googleapis.com/v1/projects/' + FS_PROJECT + '/databases/(default)/documents';
+    var FS_QUERY_URL = FS_DOCS + ':runQuery?key=' + encodeURIComponent(FS_API_KEY);
+    var FS_COMMIT_URL = FS_DOCS + ':commit?key=' + encodeURIComponent(FS_API_KEY);
+
+    function parseFirestoreDoc(doc) {
+      var f = (doc && doc.fields) || {};
+      function sv(k) { return (f[k] && typeof f[k].stringValue === 'string') ? f[k].stringValue : ''; }
+      return {
+        name: sv('name'),
+        product: sv('product'),
+        content: sv('content'),
+        createdAt: (f.createdAt && f.createdAt.timestampValue) || (doc && doc.createTime) || ''
+      };
+    }
+    function fetchFirestoreReviews() {
+      if (typeof fetch !== 'function') return Promise.resolve([]);
+      var query = {
+        structuredQuery: {
+          from: [{ collectionId: 'reviews' }],
+          where: { fieldFilter: { field: { fieldPath: 'approved' }, op: 'EQUAL', value: { booleanValue: true } } },
+          orderBy: [{ field: { fieldPath: 'createdAt' }, direction: 'DESCENDING' }],
+          limit: 50
+        }
+      };
+      return fetch(FS_QUERY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(query),
+        cache: 'no-store'
+      }).then(function (res) {
+        if (!res.ok) throw new Error('firestore_query_' + res.status);
+        return res.json();
+      }).then(function (rows) {
+        var items = [];
+        if (Array.isArray(rows)) {
+          rows.forEach(function (row) { if (row && row.document) items.push(parseFirestoreDoc(row.document)); });
+        }
+        /* 서버 정렬이 보장되지 않아도 최신순 유지 */
+        items.sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : (a.createdAt > b.createdAt ? -1 : 0); });
+        return items;
+      });
+    }
+
+    /* 개인정보 자동 보호(저장 전 본문 마스킹)
+       - 주민등록번호 → [개인정보 보호], 휴대폰 → 010-****-****, 일반 전화 → [연락처 보호], 이메일 → [이메일 보호] */
+    function maskReviewContent(raw) {
+      var text = String(raw == null ? '' : raw);
+      text = text.replace(/\d{6}[-\s]?\d{7}/g, '[개인정보 보호]');
+      text = text.replace(/01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/g, '010-****-****');
+      text = text.replace(/0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}/g, '[연락처 보호]');
+      text = text.replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[이메일 보호]');
+      return text;
+    }
+
+    /* 스팸·광고 링크·심한 욕설 기본 차단 (저장 전 클라이언트 검증) */
+    var SPAM_LINK_RE = /(?:https?:\/\/|www\.)\S*|\b(?:[a-z0-9-]+\.)+(?:com|net|org|kr|co|io|me|ly|link|shop|store|site|xyz|top|info|app|tv|cc|to|gl|be|do|biz|pro|club|online|live|vip|win|bet|page|click)\b/i;
+    var SPAM_WORDS = ['카지노', '도박', '바카라', '토토', '슬롯', '대출', '유흥', '성인', '텔레그램', '마사지', '조건만남', '먹튀', '성매매', '리딩방', '비아그라', '선물거래'];
+    var PROFANITY_WORDS = ['씨발', '시발', 'ㅆㅂ', 'ㅅㅂ', '병신', '개새끼', '개년', '좆', '엿먹', '미친놈', '미친년', '닥쳐', '꺼져라', '애미', '애비'];
+    function findBlockedReason(text) {
+      var t = String(text || '');
+      if (SPAM_LINK_RE.test(t)) return 'link';
+      for (var i = 0; i < SPAM_WORDS.length; i++) if (t.indexOf(SPAM_WORDS[i]) !== -1) return 'spam';
+      for (var j = 0; j < PROFANITY_WORDS.length; j++) if (t.indexOf(PROFANITY_WORDS[j]) !== -1) return 'profanity';
+      return '';
+    }
+
     function renderReviews(list) {
       if (!strip) return;
       strip.textContent = '';
       strip.classList.remove('has-items');
       var normalized = [];
+      var seenIds = {};
       if (Array.isArray(list)) {
         list.forEach(function (item) {
           if (!item || typeof item !== 'object') return;
@@ -1135,6 +1225,8 @@
           var prod = String(item.product || '').trim();
           var norm = { name: name, product: prod, content: content };
           norm.rvId = makeReviewId(norm);
+          if (seenIds[norm.rvId]) return; /* rvId 해시 기준 중복 제거 (Firestore · reviews.json) */
+          seenIds[norm.rvId] = true;
           normalized.push(norm);
         });
       }
@@ -1208,11 +1300,26 @@
       if (!strip.querySelector('.review-item')) strip.appendChild(emptyMessage());
       else strip.classList.add('has-items');
     }
+    /* 병합 순서: 방금 이 화면에서 등록한 후기(맨 앞) → Firestore 최신 후기(최신순) → reviews.json 기본 후기 */
+    var fsReviews = [];
+    var jsonReviews = [];
+    var postedReviews = [];
+    function rebuildReviews() {
+      renderReviews(postedReviews.concat(fsReviews, jsonReviews));
+    }
     if (strip) {
-      fetch('reviews.json', { cache: 'no-store' })
+      var jsonReq = fetch('reviews.json', { cache: 'no-store' })
         .then(function (res) { return res.ok ? res.json() : []; })
-        .then(renderReviews)
-        .catch(function () { /* 파일이 없거나 오프라인이면 기본 안내 문구를 그대로 둔다 */ });
+        .catch(function () { return []; });
+      var fsReq = fetchFirestoreReviews().catch(function () {
+        /* Firestore가 잠시 실패·오프라인이어도 reviews.json 기본 후기는 반드시 정상 표시 */
+        return [];
+      });
+      Promise.all([fsReq, jsonReq]).then(function (results) {
+        fsReviews = Array.isArray(results[0]) ? results[0] : [];
+        jsonReviews = Array.isArray(results[1]) ? results[1] : [];
+        rebuildReviews();
+      });
     }
 
     /* ---------- 7-1. 이용 후기 전체 보기 모달 (후기 카드 · 후기 보기 버튼 → #reviewViewModal) ----------
@@ -1343,7 +1450,6 @@
     var modalEl = reviewModal;
     var form = document.getElementById('reviewForm');
     if (!modalEl || !form) return;
-    var ENDPOINT = 'https://formsubmit.co/ajax/e05a3d0317110b54f7f7f5a1d7416ad3';
     var nameEl = document.getElementById('rvName');
     var contentEl = document.getElementById('rvContent');
     var consentEl = document.getElementById('rvConsent');
@@ -1359,6 +1465,8 @@
     var slowTimer = null;
     var abortTimer = null;
     var lastTrigger = null;
+    var COOLDOWN_MS = 30000;
+    var LAST_SUBMIT_KEY = 'hanul_rv_last_submit';
 
     function clearTimers() {
       if (slowTimer) { clearTimeout(slowTimer); slowTimer = null; }
@@ -1478,25 +1586,61 @@
       if (sending) return;
       clearError();
 
-      var rawName = ((nameEl && nameEl.value) || '').replace(/\s+/g, ' ').trim();
-      var name = maskReviewerName(rawName);
-      var content = ((contentEl && contentEl.value) || '').trim();
-      if (!rawName || !name) { showError('작성자 성함 또는 별칭을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
-      if (!content) { showError('후기 내용을 입력해 주세요.'); if (contentEl) contentEl.focus(); return; }
-      if (!consentEl || !consentEl.checked) { showError('후기 공개 동의에 체크해 주세요.'); if (consentEl) consentEl.focus(); return; }
-
-      // 스팸 방지용 숨김 필드에 값이 들어 있으면 전송하지 않고 접수된 것처럼만 보여 준다
+      // 1) 허니팟(숨김 스팸 방지 필드)에 값이 있으면 저장하지 않고 조용히 성공한 것처럼만 보여 준다
       if (honeyEl && honeyEl.value) { showDone(); return; }
 
+      var rawName = ((nameEl && nameEl.value) || '').replace(/\s+/g, ' ').trim();
+      var name = maskReviewerName(rawName);
+      var rawContent = ((contentEl && contentEl.value) || '').trim();
+      var content = maskReviewContent(rawContent);
+
+      // 2) 길이·동의 검증 (Firestore 보안 규칙과 동일: name 1~20 · product 1~30 · content 5~2000)
+      if (!rawName || !name) { showError('작성자 성함 또는 별칭을 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
+      if (name.length > 20) { showError('작성자 성함 또는 별칭은 20자 이내로 입력해 주세요.'); if (nameEl) nameEl.focus(); return; }
+      if (!rawContent) { showError('후기 내용을 입력해 주세요.'); if (contentEl) contentEl.focus(); return; }
+      if (content.length < 5) { showError('후기 내용은 5자 이상 입력해 주세요.'); if (contentEl) contentEl.focus(); return; }
+      if (content.length > 2000) { showError('후기 내용은 2000자 이내로 입력해 주세요.'); if (contentEl) contentEl.focus(); return; }
+      if (!consentEl || !consentEl.checked) { showError('후기 공개 동의에 체크해 주세요.'); if (consentEl) consentEl.focus(); return; }
+
       var checkedProduct = form.querySelector('input[name="이용 상품"]:checked');
-      var payload = {
-        '작성자': name,
-        '이용 상품': checkedProduct ? checkedProduct.value : '잘 모르겠음',
-        '후기 내용': content,
-        '공개 동의': '동의함',
-        '_subject': '[한울 후불 상조] 홈페이지 이용 후기 · ' + name,
-        '_captcha': 'false',
-        '_template': 'table'
+      var product = (checkedProduct && checkedProduct.value) ? String(checkedProduct.value).trim() : '잘 모르겠음';
+      if (!product || product.length > 30) { showError('이용 상품을 다시 선택해 주세요.'); return; }
+
+      // 3) 스팸·광고 링크·심한 욕설 차단
+      var blocked = findBlockedReason(content);
+      if (blocked) {
+        showError(blocked === 'link'
+          ? '광고·홍보 링크가 포함된 후기는 등록할 수 없습니다. 링크를 빼고 다시 작성해 주세요.'
+          : '광고·스팸성 단어나 부적절한 표현이 포함된 후기는 등록할 수 없습니다. 내용을 다시 확인해 주세요.');
+        if (contentEl) contentEl.focus();
+        return;
+      }
+
+      // 4) 30초 쿨다운: 연속 제출 차단
+      var now = Date.now();
+      var last = parseInt(HanulCounter.readStore('localStorage', LAST_SUBMIT_KEY) || '0', 10);
+      if (last && now >= last && (now - last) < COOLDOWN_MS) {
+        var waitSec = Math.ceil((COOLDOWN_MS - (now - last)) / 1000);
+        showError('짧은 시간에 여러 번 제출하셨습니다. ' + waitSec + '초 후에 다시 시도해 주세요.', true);
+        return;
+      }
+
+      // Firestore documents:commit — 보안 규칙(keys().hasOnly)을 통과하는 정확히 5개 필드만 전송
+      var docId = 'rv' + now.toString(36) + Math.random().toString(36).slice(2, 10);
+      var commit = {
+        writes: [{
+          update: {
+            name: 'projects/' + FS_PROJECT + '/databases/(default)/documents/reviews/' + docId,
+            fields: {
+              name: { stringValue: name },
+              product: { stringValue: product },
+              content: { stringValue: content },
+              approved: { booleanValue: true }
+            }
+          },
+          updateTransforms: [{ fieldPath: 'createdAt', setToServerValue: 'REQUEST_TIME' }],
+          currentDocument: { exists: false }
+        }]
       };
 
       sending = true;
@@ -1504,38 +1648,48 @@
 
       var req = {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(commit)
       };
       var controller = null;
       if (typeof AbortController !== 'undefined') {
         controller = new AbortController();
         req.signal = controller.signal;
-        abortTimer = setTimeout(function () { try { controller.abort(); } catch (e) { /* 무시 */ } }, 120000);
+        abortTimer = setTimeout(function () { try { controller.abort(); } catch (e2) { /* 무시 */ } }, 30000);
       }
-      // 응답이 조금 늦어질 때는 기다리라는 안내를 먼저 보여 준다 (접수는 계속 진행 중)
+      // 응답이 조금 늦어질 때는 기다리라는 안내를 먼저 보여 준다 (등록은 계속 진행 중)
       slowTimer = setTimeout(function () {
         if (!sending) return;
-        showError('접수에 잠시 시간이 걸리고 있습니다. 창을 닫지 마시고 조금만 기다려 주세요.', true);
+        showError('등록에 잠시 시간이 걸리고 있습니다. 창을 닫지 마시고 조금만 기다려 주세요.', true);
       }, 8000);
 
-      fetch(ENDPOINT, req)
+      fetch(FS_COMMIT_URL, req)
         .then(function (res) {
           return res.json().catch(function () { return null; }).then(function (data) {
-            return { ok: res.ok, data: data };
+            return { ok: res.ok, status: res.status, data: data };
           });
         })
         .then(function (r) {
-          var data = r.data || {};
-          var success = r.ok && (data.success === true || String(data.success) === 'true');
-          if (!success) throw new Error('submit_failed');
+          if (!r.ok) throw new Error('commit_failed_' + r.status);
+          clearTimers();
+          sending = false;
+          setSubmitBusy(false);
+          // 성공(HTTP 200): 30초 쿨다운 기록 → 메모리 목록 맨 앞에 추가해 홈 카드·건수 배지·전체 보기·조회 0명을 즉시 갱신
+          HanulCounter.writeStore('localStorage', LAST_SUBMIT_KEY, String(Date.now()));
+          var newItem = { name: name, product: product, content: content };
+          newItem.rvId = makeReviewId(newItem);
+          setReviewCount(newItem.rvId, 0);
+          postedReviews.unshift(newItem);
+          rebuildReviews();
+          form.reset();
+          updateNamePreview();
           showDone();
         })
         .catch(function () {
           clearTimers();
           sending = false;
           setSubmitBusy(false);
-          showError('지금은 접수가 원활하지 않습니다. 잠시 후 다시 시도해 주시거나 전화 010-8282-3094로 편하게 연락 주세요.');
+          showError('지금은 후기 등록이 원활하지 않습니다. 잠시 후 다시 시도해 주시거나 전화 010-8282-3094로 편하게 연락 주세요.');
         });
     });
   })();
