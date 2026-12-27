@@ -1,6 +1,6 @@
 {
   "_comment": "한울 후불 상조 홈페이지 #gallery 사진 데이터입니다. 첫 화면에는 categories 의 각 항목이 대표 앨범 카드 하나로 보이며, cover 가 카드 대표 이미지입니다. photos 배열은 카테고리별로 최신 사진이 맨 앞(첫 번째)에 오도록 최신순으로 정렬해 두었습니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② photos 배열에서 해당 category 묶음의 맨 앞에 {category, image, alt} 항목을 추가하고 ③ categories 의 cover 도 필요하면 최신 사진으로 바꿉니다(cover 를 비우면 그 카테고리의 첫 사진이 자동으로 대표가 됩니다). categories 의 id 를 category 값으로 사용합니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요. 영정 얼굴·성함·번호판 등 개인정보는 반드시 모자이크(블러) 처리합니다.",
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "categories": [
     {
       "id": "binso",
@@ -15,7 +15,7 @@
       "label": "입관 사진",
       "caption": "입관 예식과 생화 꽃관·수의",
       "short": "입관",
-      "cover": "assets/img/gallery/ipgwan-29.jpg",
+      "cover": "assets/img/gallery/ipgwan-34.jpg?v=20261227a",
       "coverAlt": "입관 예식과 생화 꽃관·수의"
     },
     {
@@ -110,6 +110,31 @@
       "category": "binso",
       "image": "assets/img/gallery/binso-01.jpg",
       "alt": "빈소 사진 1 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-34.jpg?v=20261227a",
+      "alt": "입관 사진 34 — 분당서울대병원 장례식장 12호 입관 예식, 생화 꽃관 전체"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-33.jpg?v=20261227a",
+      "alt": "입관 사진 33 — 분당서울대병원 장례식장 12호 입관 예식, 생화 꽃관 상단"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-32.jpg?v=20261227a",
+      "alt": "입관 사진 32 — 분당서울대병원 장례식장 12호 입관 예식 마지막 인사 (유가족 얼굴 은은한 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-31.jpg?v=20261227a",
+      "alt": "입관 사진 31 — 분당서울대병원 장례식장 12호 입관 후 유가족 위로 (유가족 얼굴 은은한 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-30.jpg?v=20261227a",
+      "alt": "입관 사진 30 — 분당서울대병원 장례식장 12호 입관 예식 유가족 배웅 (유가족 얼굴 은은한 모자이크 처리)"
     },
     {
       "category": "ipgwan",
