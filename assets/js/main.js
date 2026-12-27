@@ -739,19 +739,13 @@
     });
   }
 
-  /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
-     - 일반 방문자: 누적 방문은 이 브라우저에서 영구히 딱 1번(hanul_visit_total),
-       오늘 방문은 KST 날짜별로 하루 딱 1번(hanul_visit_daily)만 +1 (창을 닫았다 다시 열어도 중복 없음).
-     - 유입 채널(2026-12-23 추가): URL의 ?src= / utm_source= 또는 document.referrer로 채널을 판별해
-       src-daangn(당근) · src-video(유튜브·틱톡 합산) · src-youtube · src-tiktok를
-       채널마다 이 브라우저에서 영구히 딱 1번만 +1 한다
-       (hanul_src_daangn / hanul_src_video / hanul_src_youtube / hanul_src_tiktok = '1').
-       같은 채널로 새로고침·재방문하거나 다른 날 다시 와도 중복 /hit/ 없음.
-     - 대표님 기기(?owner=hanul7440) · ?stats=1 통계 화면 · ?nocount=1 · 봇은 +1에 절대 포함되지 않고
-       /get/으로 조회만 한다.
-     - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기) 또는 ?stats=1 로 연 화면에만 DOM을 만들고,
-       일반 방문자에게는 DOM 자체가 생기지 않아 화면·소스 어디에도 표시되지 않는다. */
-  (function initVisitorCounter() {
+  /* ---------- 6-0. 공용 Abacus 카운터 도우미 (6. 방문자 집계 · 7. 후기별 조회수 공유) ----------
+     - API·네임스페이스·대표 기기(?owner=hanul7440)·?nocount=1·?stats=1·봇 판별을 한 곳에서 계산해
+       6번 방문자 집계와 7번 후기별 열람 수 카운터가 같은 기준을 쓰도록 한다. */
+  var HanulCounter = (function () {
+    var API = 'https://abacus.jasoncameron.dev';
+    // 2026-12-22: 오늘·누적 카운터를 0부터 새로 시작하도록 새 네임스페이스로 전환
+    var NS = 'hanulsangjo-kr-v2';
     var OWNER_KEY = 'hanul_owner';
     var OWNER_PARAM = 'owner';
     var OWNER_CODE = 'hanul7440';
@@ -760,10 +754,7 @@
     // 2026-12-23: 유입 채널 카운터 1회 영구 기록 키(브라우저당 채널별 딱 1회)
     var SRC_KEY = { daangn: 'hanul_src_daangn', video: 'hanul_src_video', youtube: 'hanul_src_youtube', tiktok: 'hanul_src_tiktok' };
     var SRC_COUNTER = { daangn: 'src-daangn', video: 'src-video', youtube: 'src-youtube', tiktok: 'src-tiktok' };
-    var API = 'https://abacus.jasoncameron.dev';
-    // 2026-12-22: 오늘·누적 카운터를 0부터 새로 시작하도록 새 네임스페이스로 전환
-    var NS = 'hanulsangjo-kr-v2';
-    // 2026-12-22: 봇·자동화(Playwright 등)·카이 점검 브라우저는 방문자 수에 절대 포함하지 않는다
+    // 2026-12-22: 봇·자동화(Playwright 등)·카이 점검 브라우저는 방문자 수·후기 조회수 어디에도 포함하지 않는다
     var isBot = !!navigator.webdriver || /HeadlessChrome|Playwright|Puppeteer|Googlebot|Bingbot|NaverBot|Yeti/i.test(navigator.userAgent || '');
 
     function readStore(kind, key) {
@@ -777,7 +768,7 @@
     }
 
     // 1) 대표님 전용 활성화 링크(?owner=hanul7440) → 한 번 열면 이 브라우저에 계속 기억
-    //    ?nocount=1(점검·테스트용) · ?stats=1(대표님 전용 통계 화면)은 방문자 수에 세지 않는다.
+    //    ?nocount=1(점검·테스트용) · ?stats=1(대표님 전용 통계 화면)은 방문자 수·후기 조회수에 세지 않는다.
     var owner = false;
     var stats = false;
     var noCount = false;
@@ -805,8 +796,58 @@
     }
     if (!owner) owner = readStore('localStorage', OWNER_KEY) === '1';
 
-    // 통계 화면(?stats=1) 또는 대표님 기기 → 읽기 전용(/get/만, /hit/ 절대 없음)
+    // 통계 화면(?stats=1) 또는 대표님 기기 → 방문자 집계는 읽기 전용(/get/만, /hit/ 절대 없음)
     var viewStats = owner || stats;
+
+    function api(path, missingAsZero) {
+      return fetch(API + path, { cache: 'no-store' })
+        .then(function (res) {
+          // 키가 아직 없으면 Abacus는 404를 돌려준다 → 조회(/get/)는 0으로 본다
+          if (res.status === 404 && missingAsZero) return { value: 0 };
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function (data) { return data && typeof data.value === 'number' ? data.value : (missingAsZero ? 0 : null); });
+    }
+
+    return {
+      API: API, NS: NS,
+      OWNER_KEY: OWNER_KEY, OWNER_PARAM: OWNER_PARAM, OWNER_CODE: OWNER_CODE,
+      VISIT_KEY_DAILY: VISIT_KEY_DAILY, VISIT_KEY_TOTAL: VISIT_KEY_TOTAL,
+      SRC_KEY: SRC_KEY, SRC_COUNTER: SRC_COUNTER,
+      isBot: isBot, owner: owner, stats: stats, noCount: noCount, viewStats: viewStats,
+      srcParam: srcParam, utmParam: utmParam,
+      readStore: readStore, writeStore: writeStore, removeStore: removeStore, api: api
+    };
+  })();
+
+  /* ---------- 6. 방문자 수 집계(비가시) + 대표님 전용 방문자 배지 ----------
+     - 일반 방문자: 누적 방문은 이 브라우저에서 영구히 딱 1번(hanul_visit_total),
+       오늘 방문은 KST 날짜별로 하루 딱 1번(hanul_visit_daily)만 +1 (창을 닫았다 다시 열어도 중복 없음).
+     - 유입 채널(2026-12-23 추가): URL의 ?src= / utm_source= 또는 document.referrer로 채널을 판별해
+       src-daangn(당근) · src-video(유튜브·틱톡 합산) · src-youtube · src-tiktok를
+       채널마다 이 브라우저에서 영구히 딱 1번만 +1 한다
+       (hanul_src_daangn / hanul_src_video / hanul_src_youtube / hanul_src_tiktok = '1').
+       같은 채널로 새로고침·재방문하거나 다른 날 다시 와도 중복 /hit/ 없음.
+     - 대표님 기기(?owner=hanul7440) · ?stats=1 통계 화면 · ?nocount=1 · 봇은 +1에 절대 포함되지 않고
+       /get/으로 조회만 한다.
+     - 배지는 ?owner=hanul7440 로 한 번 들어온 브라우저(경일님 기기) 또는 ?stats=1 로 연 화면에만 DOM을 만들고,
+       일반 방문자에게는 DOM 자체가 생기지 않아 화면·소스 어디에도 표시되지 않는다. */
+  (function initVisitorCounter() {
+    // 6-0 공용 도우미(HanulCounter)에서 계산한 설정·저장소·API를 그대로 쓴다 (7. 후기별 조회수와 공유)
+    var VISIT_KEY_DAILY = HanulCounter.VISIT_KEY_DAILY;
+    var VISIT_KEY_TOTAL = HanulCounter.VISIT_KEY_TOTAL;
+    var NS = HanulCounter.NS;
+    var SRC_KEY = HanulCounter.SRC_KEY;
+    var SRC_COUNTER = HanulCounter.SRC_COUNTER;
+    var isBot = HanulCounter.isBot;
+    var readStore = HanulCounter.readStore;
+    var writeStore = HanulCounter.writeStore;
+    var removeStore = HanulCounter.removeStore;
+    var noCount = HanulCounter.noCount;
+    var srcParam = HanulCounter.srcParam;
+    var utmParam = HanulCounter.utmParam;
+    var viewStats = HanulCounter.viewStats;
 
     // 2) 봇·자동화·카이 접속(isBot) 또는 ?nocount=1 → 통계 화면이 아니면 /hit/·/get/ 어떤 요청도 없이 즉시 종료
     if (viewStats === false && (isBot || noCount)) return;
@@ -822,16 +863,7 @@
       countedEver = readStore('localStorage', VISIT_KEY_TOTAL) === '1';
     } catch (e) { /* 저장소 접근 불가 환경은 미집계로 간주 */ }
 
-    function api(path, missingAsZero) {
-      return fetch(API + path, { cache: 'no-store' })
-        .then(function (res) {
-          // 키가 아직 없으면 Abacus는 404를 돌려준다 → 조회(/get/)는 0으로 본다
-          if (res.status === 404 && missingAsZero) return { value: 0 };
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          return res.json();
-        })
-        .then(function (data) { return data && typeof data.value === 'number' ? data.value : (missingAsZero ? 0 : null); });
-    }
+    var api = HanulCounter.api;
 
     // 4) 일반 방문자: 뒤에서 조용히 +1만 하고 화면에는 아무것도 만들지 않는다
     if (!viewStats) {
@@ -949,6 +981,107 @@
     var MAX_HOME_REVIEWS = 3;
     var reviewItems = [];
 
+    /* ---------- 후기별 열람 인원 수 (중복 방지 · Abacus 재사용) ----------
+       - reviews.json 맨 앞에 새 후기가 추가돼도 기존 후기의 키가 바뀌지 않도록
+         이름·상품·내용으로 결정적 고정 해시 키(rv-…)를 만든다 (인덱스 사용 금지).
+       - 이 브라우저에서 한 번 연 후기는 localStorage hanul_rv_seen_<rvId>='1' 로 영구히 다시 세지 않는다.
+       - 봇·?nocount=1·대표 기기(?owner=hanul7440)·?stats=1 은 /hit/ 없이 /get/ 조회만 한다. */
+    var RV_SEEN_PREFIX = 'hanul_rv_seen_';
+    var RV_HIT_ENABLED = !HanulCounter.isBot && !HanulCounter.noCount && !HanulCounter.viewStats;
+    var rvCounts = {};        // rvId -> number (아직 모르면 없음 → '조회 –명')
+    var rvCountRequests = {}; // rvId -> 진행 중인 /get/ Promise (중복 /get/ 방지)
+    var rvCountSeq = {};      // rvId -> 최신 값 버전 (뒤늦게 도착한 /get/가 /hit/ 값을 덮어쓰지 않도록)
+
+    /* 32bit FNV-1a 해시 (8자리 hex). 한국어 문자열도 코드포인트 그대로 결정적으로 계산한다. */
+    function reviewHashHex(str, seed) {
+      var h = (seed >>> 0);
+      for (var i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619) >>> 0;
+      }
+      return ('00000000' + h.toString(16)).slice(-8);
+    }
+    function makeReviewId(item) {
+      var key = String(item.name || '') + '|' + String(item.product || '') + '|' + String(item.content || '');
+      var h1 = reviewHashHex(key, 0x811c9dc5);
+      var h2 = reviewHashHex(key, 0x9e3779b9);
+      return 'rv-' + h1 + h2 + '-' + key.length;
+    }
+    function rvCountLabel(n) {
+      return (typeof n === 'number') ? ('조회 ' + Number(n).toLocaleString('ko-KR') + '명') : '조회 –명';
+    }
+    function updateReviewCountUI(id, n) {
+      if (!id) return;
+      var nodes = document.querySelectorAll('[data-rv-views="' + id + '"]');
+      for (var i = 0; i < nodes.length; i++) nodes[i].textContent = rvCountLabel(n);
+    }
+    function setReviewCount(id, n) {
+      rvCountSeq[id] = (rvCountSeq[id] || 0) + 1;
+      rvCounts[id] = n;
+      updateReviewCountUI(id, n);
+    }
+    function loadReviewCount(id) {
+      if (!id) return Promise.resolve(null);
+      if (typeof rvCounts[id] === 'number') { updateReviewCountUI(id, rvCounts[id]); return Promise.resolve(rvCounts[id]); }
+      if (rvCountRequests[id]) return rvCountRequests[id];
+      var seq = rvCountSeq[id] || 0;
+      var p = HanulCounter.api('/get/' + HanulCounter.NS + '/' + id, true)
+        .then(function (v) {
+          if (rvCountRequests[id] === p) delete rvCountRequests[id];
+          var val = (typeof v === 'number') ? v : null;
+          if (val !== null && (rvCountSeq[id] || 0) === seq) setReviewCount(id, val);
+          return val;
+        })
+        .catch(function () {
+          if (rvCountRequests[id] === p) delete rvCountRequests[id];
+          return null; /* 네트워크 오류 → '–' 유지 (레이아웃 유지) */
+        });
+      rvCountRequests[id] = p;
+      return p;
+    }
+    /* 후기 1건을 열었을 때: 이 브라우저에서 아직 안 셌으면 /hit/ 를 딱 1회 보낸다.
+       요청 전에 먼저 localStorage에 '1'을 적어 연속 클릭·동시 탭 중복을 막고,
+       실패했을 때만 지워서 다음 열람 때 다시 시도한다 (기존 claimSrc 패턴과 동일). */
+    function hitReviewCount(item) {
+      var id = item && item.rvId;
+      if (!id || !RV_HIT_ENABLED) return Promise.resolve(null);
+      var seenKey = RV_SEEN_PREFIX + id;
+      if (HanulCounter.readStore('localStorage', seenKey) === '1') return Promise.resolve(null);
+      HanulCounter.writeStore('localStorage', seenKey, '1');
+      return HanulCounter.api('/hit/' + HanulCounter.NS + '/' + id, false)
+        .then(function (v) {
+          if (typeof v !== 'number') {
+            HanulCounter.removeStore('localStorage', seenKey);
+            return null;
+          }
+          setReviewCount(id, v);
+          return v;
+        })
+        .catch(function () {
+          HanulCounter.removeStore('localStorage', seenKey);
+          return null;
+        });
+    }
+    /* 조회 수 표시(눈 아이콘 + '조회 N명') DOM 만들기 — 홈 카드·모달 공용 */
+    function buildReviewViews(item, className) {
+      var wrap = document.createElement('span');
+      wrap.className = className;
+      var ico = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      ico.setAttribute('class', 'icon');
+      ico.setAttribute('aria-hidden', 'true');
+      ico.setAttribute('focusable', 'false');
+      var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+      use.setAttribute('href', '#i-eye');
+      ico.appendChild(use);
+      wrap.appendChild(ico);
+      var txt = document.createElement('span');
+      txt.className = 'review-views-text';
+      txt.setAttribute('data-rv-views', item.rvId || '');
+      txt.textContent = rvCountLabel(rvCounts[item.rvId]);
+      wrap.appendChild(txt);
+      return wrap;
+    }
+
     /* 작성자 이름 가운데 마스킹: 김경일 → 김○일, 김수 → 김○, 남궁민수 → 남○○수
        - 끝에 붙은 '님'은 떼어 두었다가 그대로 다시 붙인다 (김경일님 → 김○일님)
        - 이미 ○·X 등으로 가려 둔 자리는 그대로 둔다 (김OO, 김○일)
@@ -1000,7 +1133,9 @@
           if (!content) return;
           var name = maskReviewerName(item.name);
           var prod = String(item.product || '').trim();
-          normalized.push({ name: name, product: prod, content: content });
+          var norm = { name: name, product: prod, content: content };
+          norm.rvId = makeReviewId(norm);
+          normalized.push(norm);
         });
       }
       /* 홈 카드에는 최신 최대 3건만 세로로 노출하고, 전체는 #reviewViewModal 에서 보여 준다 */
@@ -1034,11 +1169,16 @@
         text.className = 'review-item-text';
         text.textContent = item.content;
         card.appendChild(text);
+        /* 하단: 왼쪽 '조회 N명'(눈 아이콘) · 오른쪽 '전체 보기 ›' */
+        var foot = document.createElement('div');
+        foot.className = 'review-item-foot';
+        foot.appendChild(buildReviewViews(item, 'review-views'));
         var more = document.createElement('span');
         more.className = 'review-item-more';
         more.setAttribute('aria-hidden', 'true');
         more.textContent = '전체 보기 ›';
-        card.appendChild(more);
+        foot.appendChild(more);
+        card.appendChild(foot);
         card.addEventListener('click', function () { openReviewView(card, idx); });
         card.addEventListener('keydown', function (e) {
           if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
@@ -1047,6 +1187,7 @@
           }
         });
         strip.appendChild(card);
+        loadReviewCount(item.rvId);
       });
       reviewItems = normalized;
       var total = normalized.length;
@@ -1101,6 +1242,10 @@
         prodEl.textContent = item.product;
         head.appendChild(prodEl);
       }
+      if (item.rvId) {
+        head.appendChild(buildReviewViews(item, 'review-view-views'));
+        loadReviewCount(item.rvId);
+      }
       if (head.childNodes.length) article.appendChild(head);
       var text = document.createElement('p');
       text.className = 'review-view-text';
@@ -1130,6 +1275,14 @@
       lastViewTrigger = trigger || null;
       var idx = (typeof focusIndex === 'number') ? focusIndex : -1;
       renderReviewView(idx);
+      /* 열람 수 +1 (이 브라우저에서 아직 안 셴 후기만 1회):
+         - 카드 클릭(idx >= 0): 그 후기 1건만
+         - '후기 보기'·'후기 전체 보기' 버튼(idx === -1): 모달에 보이는 전체 후기를 각자 미기록 시 1회 */
+      if (idx >= 0) {
+        if (reviewItems[idx]) hitReviewCount(reviewItems[idx]);
+      } else {
+        reviewItems.forEach(function (item) { hitReviewCount(item); });
+      }
       viewModal.hidden = false;
       syncBodyScrollLock();
       pushModalHistory('reviewView');

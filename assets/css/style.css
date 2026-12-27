@@ -734,6 +734,16 @@ strong { font-weight: 700; }
 .review-item-prod { padding: 2px 9px; border-radius: 999px; background: var(--sage-50); border: 1px solid var(--line-soft); font-size: 12.5px; font-weight: 700; color: var(--forest); }
 .review-item-text { margin: 0; font-size: 15px; line-height: 1.58; color: var(--ink-soft); display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
 .review-item-more { align-self: flex-end; margin-top: -1px; font-size: 12.5px; font-weight: 700; line-height: 1.4; letter-spacing: .01em; color: var(--forest); transition: color .2s ease; }
+/* 후기 카드 하단: 왼쪽 조회 N명(눈 아이콘) · 오른쪽 전체 보기 › */
+.review-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.review-item-foot .review-item-more { align-self: center; margin-top: 0; }
+.review-views {
+  display: inline-flex; align-items: center; gap: 4px; min-width: 0;
+  font-size: 12.5px; font-weight: 600; line-height: 1.4; letter-spacing: .01em;
+  color: var(--ink-mute); white-space: nowrap;
+}
+.review-views .icon { font-size: 14px; color: var(--bronze-deep); opacity: .8; }
+.review-views-text { font-variant-numeric: tabular-nums; }
 /* 후기 4건 이상일 때만 표시되는 전체 보기 버튼 */
 .review-all {
   align-self: center; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -765,6 +775,16 @@ strong { font-weight: 700; }
 .review-view-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
 .review-view-name { font-size: 16.5px; font-weight: 700; color: var(--ink); }
 .review-view-prod { padding: 2px 10px; border-radius: 999px; background: var(--sage-50); border: 1px solid var(--line-soft); font-size: 13px; font-weight: 700; color: var(--forest); }
+/* 모달 헤드 오른쪽 '조회 N명' 배지 (이름·상품 칩이 길면 flex-wrap으로 자연스럽게 다음 줄) */
+.review-view-views {
+  display: inline-flex; align-items: center; gap: 4px; margin-left: auto;
+  padding: 2px 10px 3px; border-radius: 999px;
+  background: var(--ivory-2); border: 1px solid var(--line-soft);
+  font-size: 13px; font-weight: 700; line-height: 1.4; letter-spacing: .01em;
+  color: var(--ink-mute); white-space: nowrap;
+}
+.review-view-views .icon { font-size: 14px; color: var(--bronze-deep); opacity: .85; }
+.review-view-views .review-views-text { font-variant-numeric: tabular-nums; }
 .review-view-text { margin: 0; font-size: 17.5px; line-height: 1.8; color: var(--ink-soft); white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
 .review-view-empty { margin: 0; padding: 28px 12px; text-align: center; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
 .review-view-foot { flex: none; display: flex; justify-content: center; padding-top: 2px; }
@@ -909,6 +929,8 @@ strong { font-weight: 700; }
   .review-view-item { padding: 13px 14px 14px; border-radius: 14px; gap: 9px; }
   .review-view-name { font-size: 15.5px; }
   .review-view-prod { font-size: 12.5px; }
+  .review-view-views { padding: 1px 8px 2px; font-size: 12.5px; }
+  .review-views { font-size: 12px; }
   .review-view-text { font-size: 16.5px; line-height: 1.78; }
   .review-view-close { min-height: 44px; font-size: 16px; }
   .review-modal { padding: 10px; }
