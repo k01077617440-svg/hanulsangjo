@@ -943,6 +943,10 @@
      - 작성자 이름은 항상 가운데를 마스킹해서 보낸다 (미리보기 · 전송 · 공개 렌더링 3중 적용). */
   (function initReview() {
     var strip = document.getElementById('reviewStrip');
+    var reviewCountEl = document.getElementById('reviewCount');
+    var reviewAllBtn = document.getElementById('reviewAllBtn');
+    var reviewAllTextEl = document.getElementById('reviewAllText');
+    var MAX_HOME_REVIEWS = 3;
     var reviewItems = [];
 
     /* 작성자 이름 가운데 마스킹: 김경일 → 김○일, 김수 → 김○, 남궁민수 → 남○○수
@@ -996,51 +1000,70 @@
           if (!content) return;
           var name = maskReviewerName(item.name);
           var prod = String(item.product || '').trim();
-          var idx = normalized.length;
           normalized.push({ name: name, product: prod, content: content });
-          var card = document.createElement('article');
-          card.className = 'review-item';
-          card.setAttribute('role', 'button');
-          card.setAttribute('tabindex', '0');
-          card.setAttribute('aria-haspopup', 'dialog');
-          card.setAttribute('aria-controls', 'reviewViewModal');
-          card.setAttribute('aria-label', (name ? name + ' 님의 ' : '고객 ') + '후기 전문 보기');
-          card.setAttribute('data-review-index', String(idx));
-          var head = document.createElement('div');
-          head.className = 'review-item-head';
-          if (name) {
-            var nameEl2 = document.createElement('strong');
-            nameEl2.className = 'review-item-name';
-            nameEl2.textContent = name;
-            head.appendChild(nameEl2);
-          }
-          if (prod) {
-            var prodEl = document.createElement('span');
-            prodEl.className = 'review-item-prod';
-            prodEl.textContent = prod;
-            head.appendChild(prodEl);
-          }
-          if (head.childNodes.length) card.appendChild(head);
-          var text = document.createElement('p');
-          text.className = 'review-item-text';
-          text.textContent = content;
-          card.appendChild(text);
-          var more = document.createElement('span');
-          more.className = 'review-item-more';
-          more.setAttribute('aria-hidden', 'true');
-          more.textContent = '전체 보기 ›';
-          card.appendChild(more);
-          card.addEventListener('click', function () { openReviewView(card, idx); });
-          card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-              e.preventDefault();
-              openReviewView(card, idx);
-            }
-          });
-          strip.appendChild(card);
         });
       }
+      /* 홈 카드에는 최신 최대 3건만 세로로 노출하고, 전체는 #reviewViewModal 에서 보여 준다 */
+      normalized.slice(0, MAX_HOME_REVIEWS).forEach(function (item, idx) {
+        var name = item.name;
+        var prod = item.product;
+        var card = document.createElement('article');
+        card.className = 'review-item';
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-haspopup', 'dialog');
+        card.setAttribute('aria-controls', 'reviewViewModal');
+        card.setAttribute('aria-label', (name ? name + ' 님의 ' : '고객 ') + '후기 전문 보기');
+        card.setAttribute('data-review-index', String(idx));
+        var head = document.createElement('div');
+        head.className = 'review-item-head';
+        if (name) {
+          var nameEl2 = document.createElement('strong');
+          nameEl2.className = 'review-item-name';
+          nameEl2.textContent = name;
+          head.appendChild(nameEl2);
+        }
+        if (prod) {
+          var prodEl = document.createElement('span');
+          prodEl.className = 'review-item-prod';
+          prodEl.textContent = prod;
+          head.appendChild(prodEl);
+        }
+        if (head.childNodes.length) card.appendChild(head);
+        var text = document.createElement('p');
+        text.className = 'review-item-text';
+        text.textContent = item.content;
+        card.appendChild(text);
+        var more = document.createElement('span');
+        more.className = 'review-item-more';
+        more.setAttribute('aria-hidden', 'true');
+        more.textContent = '전체 보기 ›';
+        card.appendChild(more);
+        card.addEventListener('click', function () { openReviewView(card, idx); });
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            openReviewView(card, idx);
+          }
+        });
+        strip.appendChild(card);
+      });
       reviewItems = normalized;
+      var total = normalized.length;
+      /* 건수 배지: 0건이면 숨김 */
+      if (reviewCountEl) {
+        reviewCountEl.textContent = total + '건';
+        reviewCountEl.hidden = total === 0;
+      }
+      /* 4건 이상이면 홈 카드 아래에 '후기 전체 보기 (N건) ›' 버튼 자동 표시 */
+      if (reviewAllBtn) {
+        if (total > MAX_HOME_REVIEWS) {
+          if (reviewAllTextEl) reviewAllTextEl.textContent = '후기 전체 보기 (' + total + '건)';
+          reviewAllBtn.hidden = false;
+        } else {
+          reviewAllBtn.hidden = true;
+        }
+      }
       if (!strip.querySelector('.review-item')) strip.appendChild(emptyMessage());
       else strip.classList.add('has-items');
     }
@@ -1127,8 +1150,13 @@
       var fromPopstate = !!(opts && opts.fromPopstate);
       viewModal.hidden = true;
       syncBodyScrollLock();
-      if (lastViewTrigger && typeof lastViewTrigger.focus === 'function') lastViewTrigger.focus();
+      var trigger = lastViewTrigger;
       lastViewTrigger = null;
+      if (trigger && typeof trigger.focus === 'function') {
+        /* popstate 처리 중 동기 focus()는 브라우저가 곧바로 body로 되돌리므로 한 틱 뒤에 복원한다 */
+        if (fromPopstate) setTimeout(function () { if (trigger.isConnected) trigger.focus(); }, 0);
+        else trigger.focus();
+      }
       if (!fromPopstate) releaseModalHistory('reviewView');
     }
     function requestCloseReviewView() {
