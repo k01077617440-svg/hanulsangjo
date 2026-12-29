@@ -1,22 +1,22 @@
 {
   "_comment": "한울 후불 상조 홈페이지 #gallery 사진 데이터입니다. 첫 화면에는 categories 의 각 항목이 대표 앨범 카드 하나로 보이며, cover 가 카드 대표 이미지입니다. photos 배열은 카테고리별로 최신 사진이 맨 앞(첫 번째)에 오도록 최신순으로 정렬해 두었습니다. 사진을 추가하려면 ① 사진 파일을 assets/img/gallery/ 폴더에 넣고 ② photos 배열에서 해당 category 묶음의 맨 앞에 {category, image, alt} 항목을 추가하고 ③ categories 의 cover 도 필요하면 최신 사진으로 바꿉니다(cover 를 비우면 그 카테고리의 첫 사진이 자동으로 대표가 됩니다). categories 의 id 를 category 값으로 사용합니다. 유족의 동의를 받았고 경건한 사진만 올려 주세요. 영정 얼굴·성함·번호판 등 개인정보는 반드시 모자이크(블러) 처리합니다.",
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-29",
   "categories": [
     {
       "id": "binso",
       "label": "빈소 사진",
       "caption": "빈소 제단과 조문 맞이",
       "short": "빈소",
-      "cover": "assets/img/gallery/binso-15.jpg?v=20261226c",
-      "coverAlt": "빈소 제단과 조문 맞이 (영정 얼굴 모자이크·성함 가운데 글자 가림 처리)"
+      "cover": "assets/img/gallery/binso-17.jpg?v=20261229a",
+      "coverAlt": "의정부을지대학교병원 장례식장 빈소 제단과 조문 맞이 (영정 얼굴 은은한 모자이크 처리)"
     },
     {
       "id": "ipgwan",
       "label": "입관 사진",
       "caption": "입관 예식과 생화 꽃관·수의",
       "short": "입관",
-      "cover": "assets/img/gallery/ipgwan-34.jpg?v=20261227a",
-      "coverAlt": "입관 예식과 생화 꽃관·수의"
+      "cover": "assets/img/gallery/ipgwan-37.jpg?v=20261229a",
+      "coverAlt": "의정부을지대학교병원 장례식장 입관 예식과 생화 꽃관"
     },
     {
       "id": "jangji",
@@ -36,6 +36,16 @@
     }
   ],
   "photos": [
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-17.jpg?v=20261229a",
+      "alt": "빈소 사진 17 — 의정부을지대학교병원 장례식장 9호실 빈소 제단 (영정 얼굴 은은한 모자이크 처리)"
+    },
+    {
+      "category": "binso",
+      "image": "assets/img/gallery/binso-16.jpg?v=20261229a",
+      "alt": "빈소 사진 16 — 의정부을지대학교병원 장례식장 9호실 안내판, 발인 12월 30일 · 장지 세종은하수공원 (영정 얼굴 은은한 모자이크·성함 가운데 글자 가림 처리)"
+    },
     {
       "category": "binso",
       "image": "assets/img/gallery/binso-15.jpg?v=20261226c",
@@ -110,6 +120,21 @@
       "category": "binso",
       "image": "assets/img/gallery/binso-01.jpg",
       "alt": "빈소 사진 1 — 빈소 제단과 조문 맞이 (영정 얼굴·성함 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-37.jpg?v=20261229a",
+      "alt": "입관 사진 37 — 의정부을지대학교병원 장례식장 9호실 입관 예식, 생화 꽃관 전체"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-36.jpg?v=20261229a",
+      "alt": "입관 사진 36 — 의정부을지대학교병원 장례식장 9호실 입관 예식 추모 모습 (유가족 얼굴 은은한 모자이크 처리)"
+    },
+    {
+      "category": "ipgwan",
+      "image": "assets/img/gallery/ipgwan-35.jpg?v=20261229a",
+      "alt": "입관 사진 35 — 의정부을지대학교병원 장례식장 9호실 입관 예식 현장 (유가족 얼굴 은은한 모자이크 처리)"
     },
     {
       "category": "ipgwan",

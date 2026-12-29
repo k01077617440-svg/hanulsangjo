@@ -288,8 +288,8 @@
   var lightboxStrip = document.getElementById('lightboxStrip');
 
   var FALLBACK_CATEGORIES = [
-    { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-15.jpg?v=20261226c' },
-    { id: 'ipgwan', label: '입관 사진', caption: '입관 예식과 생화 꽃관·수의', short: '입관', cover: 'assets/img/gallery/ipgwan-34.jpg?v=20261227a' },
+    { id: 'binso', label: '빈소 사진', caption: '빈소 제단과 조문 맞이', short: '빈소', cover: 'assets/img/gallery/binso-17.jpg?v=20261229a' },
+    { id: 'ipgwan', label: '입관 사진', caption: '입관 예식과 생화 꽃관·수의', short: '입관', cover: 'assets/img/gallery/ipgwan-37.jpg?v=20261229a' },
     { id: 'jangji', label: '장지 사진', caption: '봉안당·수목장·자연장 안치 의전', short: '장지', cover: 'assets/img/gallery/jangji-31.jpg?v=20261228c' },
     { id: 'vehicle', label: '발인·의전 차량', caption: '리무진·장의버스·운구 차량 운행', short: '차량', cover: 'assets/img/gallery/vehicle-22.jpg?v=20261228c' }
   ];
